@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +9,7 @@ import '../localization/app_strings.dart';
 import '../state/app_providers.dart';
 import '../theme/app_theme.dart';
 
-/// Translucent ocean-glass card with subtle 1px border matching Deep-Ocean Dark & Aqua Light.
+/// Lightly frosted card with a subtle border matching both app themes.
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
@@ -29,27 +30,41 @@ class GlassCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final defaultBorder = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final edgeAccent =
+        isDark ? AppColors.secondaryCyan : AppColors.primaryTealDark;
+    final border = borderColor?.withValues(alpha: 0.82) ??
+        Color.alphaBlend(
+          edgeAccent.withValues(alpha: isDark ? 0.3 : 0.2),
+          defaultBorder,
+        );
 
+    final radius = BorderRadius.circular(12);
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: BorderSide(color: borderColor ?? defaultBorder, width: 1),
+      borderRadius: radius,
+      side: BorderSide(color: border, width: 1),
     );
 
-    return Material(
-      color: surface,
-      shape: shape,
-      clipBehavior: Clip.antiAlias,
-      child: onTap == null
-          ? Padding(padding: padding, child: child)
-          : InkWell(
-              onTap: onTap,
-              child: Padding(padding: padding, child: child),
-            ),
+    return ClipRRect(
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+        child: Material(
+          color: surface.withValues(alpha: isDark ? 0.68 : 0.62),
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: onTap == null
+              ? Padding(padding: padding, child: child)
+              : InkWell(
+                  onTap: onTap,
+                  child: Padding(padding: padding, child: child),
+                ),
+        ),
+      ),
     );
   }
 }
 
-/// Semantic colored pill badge (W normie / Wymaga uwagi / Alarm krytyczny / Monitoring AI).
+/// Compact semantic badge (W normie / Wymaga uwagi / Alarm krytyczny / Monitoring AI).
 class StatusBadge extends StatelessWidget {
   const StatusBadge({
     super.key,
@@ -70,7 +85,7 @@ class StatusBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withValues(alpha: 0.55), width: 1),
       ),
       child: Row(
@@ -233,7 +248,7 @@ class _ArcGaugePainter extends CustomPainter {
       oldDelegate.progress != progress || oldDelegate.color != color;
 }
 
-/// Top-bar Active Aquarium Switcher Pill opening a quick multi-tank selector bottom sheet.
+/// Top-bar aquarium switcher opening a quick multi-tank selector bottom sheet.
 class TankSwitcherPill extends ConsumerWidget {
   const TankSwitcherPill({super.key});
 
@@ -244,7 +259,7 @@ class TankSwitcherPill extends ConsumerWidget {
     final tanks = tanksAsync.asData?.value ?? const <Aquarium>[];
 
     return InkWell(
-      borderRadius: BorderRadius.circular(24),
+      borderRadius: BorderRadius.circular(10),
       onTap: tanks.isEmpty
           ? null
           : () => _showSwitcherSheet(context, ref, tanks, active?.id),
@@ -252,7 +267,7 @@ class TankSwitcherPill extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           color: AppColors.primaryTeal.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(
             color: AppColors.primaryTeal.withValues(alpha: 0.45),
           ),
