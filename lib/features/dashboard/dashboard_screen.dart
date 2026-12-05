@@ -9,7 +9,6 @@ import '../../core/localization/app_strings.dart';
 import '../../core/state/app_providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
-import '../video_monitoring/widgets/aquarium_hud_painter.dart';
 import '../video_monitoring/widgets/simulated_tank_canvas.dart';
 
 const _uuid = Uuid();
@@ -226,14 +225,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             SimulatedTankCanvas(
                               tankType: bundle.aquarium.tankType,
                               detections: monitoring.status.latestDetections,
-                            ),
-                            CustomPaint(
-                              painter: AquariumHudPainter(
-                                detections: monitoring.status.latestDetections,
-                                showSpecies: true,
-                                showDiseases: true,
-                                showBehavior: true,
-                              ),
+                              showHud: true,
+                              showSpecies: true,
+                              showDiseases: true,
+                              showBehavior: true,
+                              showCameraChrome: true,
                             ),
                             // Subtle bottom gradient vignette for crisp legibility
                             Positioned(
@@ -265,7 +261,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                 children: [
                                   StatusBadge(
                                     label: monitoring.status.isRunning
-                                        ? 'Monitoring 24/7: Aktywny'
+                                        ? 'LIVE 60 FPS • AI 24/7'
                                         : 'Monitoring 24/7: Wstrzymany',
                                     color: monitoring.status.isRunning
                                         ? AppColors.primaryTeal

@@ -196,87 +196,135 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
             ],
             const SizedBox(height: 10),
 
-            // Live Video Viewport + AI HUD Overlay
-            ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: AspectRatio(
-                aspectRatio: 16 / 10,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _buildVideoFeedLayer(
-                      bundle.aquarium.tankType,
-                      monitoring.selectedSource,
-                      detections,
-                    ),
-                    LayoutBuilder(
-                      builder: (ctx, constraints) {
-                        return GestureDetector(
-                          behavior: HitTestBehavior.translucent,
-                          onTapDown: (details) => _handleViewportTap(
-                            context: context,
-                            aquariumId: bundle.aquarium.id,
-                            localPos: details.localPosition,
-                            viewportSize: constraints.biggest,
-                            detections: detections,
-                          ),
-                          child: CustomPaint(
-                            painter: AquariumHudPainter(
-                              detections: detections,
-                              showSpecies: monitoring.showSpeciesHud,
-                              showDiseases: monitoring.showDiseaseHud,
-                              showBehavior: monitoring.showBehaviorHud,
+            // Live Video Viewport + Synchronized 60 FPS AI HUD Overlay
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? AppColors.darkShadow
+                        : AppColors.lightShadow,
+                    blurRadius: 22,
+                    offset: const Offset(0, 10),
+                    spreadRadius: -6,
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: AspectRatio(
+                  aspectRatio: 16 / 10,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      _buildVideoFeedLayer(
+                        context: context,
+                        aquariumId: bundle.aquarium.id,
+                        tankType: bundle.aquarium.tankType,
+                        sourceMode: monitoring.selectedSource,
+                        detections: detections,
+                        monitoring: monitoring,
+                      ),
+                      if (_isHardwareOrVideoFeed(monitoring.selectedSource))
+                        LayoutBuilder(
+                          builder: (ctx, constraints) {
+                            return GestureDetector(
+                              behavior: HitTestBehavior.translucent,
+                              onTapDown: (details) => _handleViewportTap(
+                                context: context,
+                                aquariumId: bundle.aquarium.id,
+                                localPos: details.localPosition,
+                                viewportSize: constraints.biggest,
+                                detections: detections,
+                              ),
+                              child: CustomPaint(
+                                painter: AquariumHudPainter(
+                                  detections: detections,
+                                  showSpecies: monitoring.showSpeciesHud,
+                                  showDiseases: monitoring.showDiseaseHud,
+                                  showBehavior: monitoring.showBehaviorHud,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      // Top frosted viewfinder badges
+                      Positioned(
+                        top: 10,
+                        left: 10,
+                        right: 10,
+                        child: Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          alignment: WrapAlignment.spaceBetween,
+                          children: [
+                            StatusBadge(
+                              label: monitoring.status.isRunning
+                                  ? 'LIVE 60 FPS • AI 1 kl./${monitoring.status.samplingIntervalSeconds}s'
+                                  : 'Wstrzymany',
+                              color: monitoring.status.isRunning
+                                  ? AppColors.primaryTeal
+                                  : AppColors.warning,
+                              pulsing: monitoring.status.isRunning,
+                              frostedDark: true,
+                            ),
+                            StatusBadge(
+                              label: 'Klatki AI: ${monitoring.status.framesAnalyzed}',
+                              color: AppColors.secondaryCyan,
+                              frostedDark: true,
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Bottom overlay quick snapshot pill
+                      Positioned(
+                        bottom: 10,
+                        right: 10,
+                        child: Material(
+                          color: const Color(0xBD071626),
+                          shape: StadiumBorder(
+                            side: BorderSide(
+                              color: Colors.white.withValues(alpha: 0.26),
                             ),
                           ),
-                        );
-                      },
-                    ),
-                    // Top overlay badges
-                    Positioned(
-                      top: 10,
-                      left: 10,
-                      right: 10,
-                      child: Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        alignment: WrapAlignment.spaceBetween,
-                        children: [
-                          StatusBadge(
-                            label: monitoring.status.isRunning
-                                ? 'Aktywny 24/7 • 1 kl./${monitoring.status.samplingIntervalSeconds}s'
-                                : 'Wstrzymany',
-                            color: monitoring.status.isRunning
-                                ? AppColors.primaryTeal
-                                : AppColors.warning,
-                            pulsing: monitoring.status.isRunning,
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onTap: _scanSingleSnapshot,
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.camera_alt_outlined,
+                                    size: 15,
+                                    color: Colors.white,
+                                  ),
+                                  SizedBox(width: 5),
+                                  Text(
+                                    'Skanuj klatkę',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                          StatusBadge(
-                            label: 'Klatki: ${monitoring.status.framesAnalyzed}',
-                            color: AppColors.secondaryCyan,
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Bottom overlay quick snapshot button
-                    Positioned(
-                      bottom: 10,
-                      right: 10,
-                      child: FilledButton.tonalIcon(
-                        style: FilledButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
-                          backgroundColor: Colors.black54,
-                          foregroundColor: Colors.white,
                         ),
-                        onPressed: _scanSingleSnapshot,
-                        icon: const Icon(Icons.camera_alt_outlined, size: 15),
-                        label: const Text('Skanuj klatkę'),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
 
             // Auto-Discovery Banner (Feature 2)
             if (monitoring.autoDiscoveryPrompt != null &&
@@ -537,11 +585,28 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
     );
   }
 
-  Widget _buildVideoFeedLayer(
-    TankType tankType,
-    CameraSourceMode sourceMode,
-    List<VideoFrameDetection> detections,
-  ) {
+  bool _isHardwareOrVideoFeed(CameraSourceMode sourceMode) {
+    if (sourceMode == CameraSourceMode.phoneCamera &&
+        _cameraController != null &&
+        _cameraController!.value.isInitialized) {
+      return true;
+    }
+    if (sourceMode == CameraSourceMode.localVideo &&
+        _videoPlayerController != null &&
+        _videoPlayerController!.value.isInitialized) {
+      return true;
+    }
+    return false;
+  }
+
+  Widget _buildVideoFeedLayer({
+    required BuildContext context,
+    required String aquariumId,
+    required TankType tankType,
+    required CameraSourceMode sourceMode,
+    required List<VideoFrameDetection> detections,
+    required LiveMonitoringState monitoring,
+  }) {
     if (sourceMode == CameraSourceMode.phoneCamera &&
         _cameraController != null &&
         _cameraController!.value.isInitialized) {
@@ -562,6 +627,30 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
     return SimulatedTankCanvas(
       tankType: tankType,
       detections: detections,
+      showHud: true,
+      showSpecies: monitoring.showSpeciesHud,
+      showDiseases: monitoring.showDiseaseHud,
+      showBehavior: monitoring.showBehaviorHud,
+      showCameraChrome: true,
+      onTapDetection: (d) {
+        if (d.hasDisease) {
+          showDiseaseDetailSheet(
+            context: context,
+            ref: ref,
+            aquariumId: aquariumId,
+            detection: d,
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                '${d.speciesNamePl} (${(d.speciesConfidence * 100).round()}%) • '
+                'Zachowanie: ${AppStrings.behaviorTagLabel(d.behaviorTag)}',
+              ),
+            ),
+          );
+        }
+      },
     );
   }
 
