@@ -2,9 +2,13 @@
 
 ## Project context
 
-Posejdon is a hackathon project exploring an AI assistant for aquarium owners.
+Posejdon is a prototype exploring an AI assistant for aquarium owners.
 The product direction and requirements are still being discussed; do not treat
 ideas in the product documents as approved implementation scope.
+
+## Project scope
+
+Posejdon is a hackathon project. Make sure all features are within the bounds of a vertical slice MVP. Not every edge case needs to be accounted for, focus on core functionality of the project.
 
 ## Working in this repository
 
