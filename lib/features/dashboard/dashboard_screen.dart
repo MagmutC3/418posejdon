@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/domain/health_score_engine.dart';
 import '../../core/domain/models.dart';
 import '../../core/domain/water_analyzer.dart';
 import '../../core/localization/app_strings.dart';
@@ -11,6 +12,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../video_monitoring/widgets/aquarium_hud_painter.dart';
 import '../video_monitoring/widgets/simulated_tank_canvas.dart';
+import '../video_monitoring/fish_names.dart';
+import '../video_monitoring/widgets/smooth_detections.dart';
 
 const _uuid = Uuid();
 
@@ -99,106 +102,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           children: [
             // 0. Always-visible Monitoring & Connectivity Status Banner (Stories 1, 5, 6)
             if (score.hasDeviceOutage || score.isDataIncompleteOrUnmonitored) ...[
-              GlassCard(
-                borderColor: score.hasDeviceOutage
-                    ? AppColors.critical.withValues(alpha: 0.75)
-                    : AppColors.warning.withValues(alpha: 0.75),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          score.hasDeviceOutage
-                              ? Icons.wifi_off_rounded
-                              : Icons.info_outline_rounded,
-                          size: 18,
-                          color: score.hasDeviceOutage
-                              ? AppColors.critical
-                              : AppColors.warning,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            score.hasDeviceOutage
-                                ? 'Przerwa w monitoringu urządzeń (problem łączności ≠ awaria akwarium)'
-                                : 'Niepełne lub nieaktualne dane monitoringu',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12.5,
-                              color: score.hasDeviceOutage
-                                  ? AppColors.critical
-                                  : AppColors.warning,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Brak bieżących danych nie oznacza, że zbiornik jest zdrowy ani stale monitorowany.',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    if (score.deviceOutages.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      ...score.deviceOutages.map(
-                        (o) => Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Wrap(
-                            spacing: 6,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              Text(
-                                '• ${o.deviceNamePl}: ${o.reasonPl} (ostatni sygnał: ${formatTimeAgoPl(o.lastReceivedAt)})',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                              if (!o.isAcknowledged)
-                                OutlinedButton(
-                                  style: OutlinedButton.styleFrom(
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                  onPressed: () => ref
-                                      .read(appActionsProvider)
-                                      .acknowledgeDeviceOutage(o.deviceId),
-                                  child: const Text('Potwierdź przerwę'),
-                                )
-                              else
-                                const StatusBadge(
-                                  label: 'Potwierdzono',
-                                  color: AppColors.secondaryCyan,
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 6,
-                      children: [
-                        FilledButton.tonalIcon(
-                          style: FilledButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                          ),
-                          onPressed: () => context.go('/water?tab=sensors'),
-                          icon: const Icon(Icons.sensors_rounded, size: 15),
-                          label: const Text('Sprawdź urządzenia'),
-                        ),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                          ),
-                          onPressed: () => context.go('/water'),
-                          icon: const Icon(Icons.science_outlined, size: 15),
-                          label: const Text('Dodaj pomiar ręczny'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              _OutageBanner(score: score),
               const SizedBox(height: 12),
             ],
 
@@ -244,11 +148,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          score.monitoringSummaryPl,
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
+                        // The outage banner above already explains gaps.
+                        if (!(score.hasDeviceOutage ||
+                            score.isDataIncompleteOrUnmonitored)) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            score.monitoringSummaryPl,
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                        ],
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 6,
@@ -372,16 +280,29 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          SimulatedTankCanvas(
-                            tankType: bundle.aquarium.tankType,
+                          SmoothDetectionsBuilder(
                             detections: monitoring.status.latestDetections,
-                          ),
-                          CustomPaint(
-                            painter: AquariumHudPainter(
-                              detections: monitoring.status.latestDetections,
-                              showSpecies: true,
-                              showDiseases: true,
-                              showBehavior: true,
+                            builder: (context, frame) => Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                SimulatedTankCanvas(
+                                  tankType: bundle.aquarium.tankType,
+                                  detections: frame.detections,
+                                  poses: frame.poses,
+                                ),
+                                CustomPaint(
+                                  painter: AquariumHudPainter(
+                                    detections: frame.detections,
+                                    fishNames: fishNamesForFrame(
+                                      frame.detections,
+                                      bundle.inhabitants,
+                                    ),
+                                    showSpecies: true,
+                                    showDiseases: true,
+                                    showBehavior: true,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           Positioned(
@@ -701,6 +622,143 @@ class _MiniPill extends StatelessWidget {
       child: Text(
         '$label: $value',
         style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+/// Compact device-outage banner: one row per device instead of sentences.
+class _OutageBanner extends ConsumerWidget {
+  const _OutageBanner({required this.score});
+
+  final TankHealthScore score;
+
+  static IconData _deviceIcon(String name) {
+    final n = name.toLowerCase();
+    if (n.contains('temp')) return Icons.thermostat_rounded;
+    if (n.contains('ph')) return Icons.science_outlined;
+    if (n.contains('tds') || n.contains('ec')) return Icons.bolt_rounded;
+    if (n.contains('kamer') || n.contains('wideo')) return Icons.videocam_outlined;
+    if (n.contains('wyciek')) return Icons.water_damage_outlined;
+    return Icons.sensors_rounded;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final color = score.hasDeviceOutage ? AppColors.critical : AppColors.warning;
+    final pending = score.deviceOutages.where((o) => !o.isAcknowledged).toList();
+    final text = Theme.of(context).textTheme;
+    return GlassCard(
+      borderColor: color.withValues(alpha: 0.75),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                score.hasDeviceOutage ? Icons.wifi_off_rounded : Icons.info_outline_rounded,
+                size: 20,
+                color: color,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  score.hasDeviceOutage ? 'Przerwa w monitoringu' : 'Niepełne dane',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: color),
+                ),
+              ),
+              if (score.deviceOutages.isNotEmpty)
+                StatusBadge(label: '${score.deviceOutages.length} urz.', color: color),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Brak danych ≠ zdrowy zbiornik. To problem łączności, nie awaria akwarium.',
+            style: text.labelSmall,
+          ),
+          if (score.deviceOutages.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            for (final o in score.deviceOutages)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: (o.isAcknowledged ? AppColors.secondaryCyan : color).withValues(alpha: 0.14),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        _deviceIcon(o.deviceNamePl),
+                        size: 16,
+                        color: o.isAcknowledged ? AppColors.secondaryCyan : color,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Tooltip(
+                        message: o.reasonPl,
+                        triggerMode: TooltipTriggerMode.tap,
+                        child: Text(
+                          o.deviceNamePl,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Icon(Icons.schedule_rounded, size: 12, color: text.labelSmall?.color),
+                    const SizedBox(width: 3),
+                    Text(formatTimeAgoPl(o.lastReceivedAt).replaceAll(' temu', ''), style: text.labelSmall),
+                    const SizedBox(width: 2),
+                    if (o.isAcknowledged)
+                      const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Icon(Icons.check_circle_rounded, size: 20, color: AppColors.secondaryCyan),
+                      )
+                    else
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: 'Potwierdź przerwę',
+                        onPressed: () => ref.read(appActionsProvider).acknowledgeDeviceOutage(o.deviceId),
+                        icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
+                  onPressed: () => context.go('/water?tab=sensors'),
+                  icon: const Icon(Icons.sensors_rounded, size: 16),
+                  label: const Text('Urządzenia'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                  onPressed: pending.isEmpty
+                      ? () => context.go('/water')
+                      : () {
+                          for (final o in pending) {
+                            ref.read(appActionsProvider).acknowledgeDeviceOutage(o.deviceId);
+                          }
+                        },
+                  icon: Icon(pending.isEmpty ? Icons.science_outlined : Icons.done_all_rounded, size: 16),
+                  label: Text(pending.isEmpty ? 'Pomiar ręczny' : 'Potwierdź'),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

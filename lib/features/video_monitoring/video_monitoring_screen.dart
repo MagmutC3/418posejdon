@@ -16,6 +16,9 @@ import '../../core/widgets/common_widgets.dart';
 import 'widgets/aquarium_hud_painter.dart';
 import 'widgets/disease_detail_sheet.dart';
 import 'widgets/simulated_tank_canvas.dart';
+import '../stocking/fish_names_sheet.dart';
+import 'fish_names.dart';
+import 'widgets/smooth_detections.dart';
 
 enum _VideoSubView { detections, behavior, timeline }
 
@@ -201,13 +204,15 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
               borderRadius: BorderRadius.circular(18),
               child: AspectRatio(
                 aspectRatio: 16 / 10,
-                child: Stack(
+                child: SmoothDetectionsBuilder(
+                  detections: detections,
+                  builder: (context, frame) => Stack(
                   fit: StackFit.expand,
                   children: [
                     _buildVideoFeedLayer(
                       bundle.aquarium.tankType,
                       monitoring.selectedSource,
-                      detections,
+                      frame,
                     ),
                     LayoutBuilder(
                       builder: (ctx, constraints) {
@@ -218,11 +223,16 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
                             aquariumId: bundle.aquarium.id,
                             localPos: details.localPosition,
                             viewportSize: constraints.biggest,
-                            detections: detections,
+                            detections: frame.detections,
+                            inhabitants: bundle.inhabitants,
                           ),
                           child: CustomPaint(
                             painter: AquariumHudPainter(
-                              detections: detections,
+                              detections: frame.detections,
+                              fishNames: fishNamesForFrame(
+                                frame.detections,
+                                bundle.inhabitants,
+                              ),
                               showSpecies: monitoring.showSpeciesHud,
                               showDiseases: monitoring.showDiseaseHud,
                               showBehavior: monitoring.showBehaviorHud,
@@ -273,6 +283,7 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
                       ),
                     ),
                   ],
+                ),
                 ),
               ),
             ),
@@ -365,18 +376,39 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
                 children: [
                   Row(
                     children: [
+                      Icon(
+                        monitoring.status.isRunning
+                            ? Icons.videocam_rounded
+                            : Icons.videocam_off_rounded,
+                        size: 20,
+                        color: monitoring.status.isRunning
+                            ? AppColors.primaryTeal
+                            : AppColors.warning,
+                      ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Sterowanie monitoringiem 24/7',
+                          'Monitoring 24/7',
                           style: Theme.of(context).textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.w700,
                               ),
                         ),
                       ),
-                      FilledButton.tonalIcon(
-                        style: FilledButton.styleFrom(
-                          visualDensity: VisualDensity.compact,
+                      Tooltip(
+                        triggerMode: TooltipTriggerMode.tap,
+                        showDuration: const Duration(seconds: 5),
+                        message: monitoring.status.isRemoteBackendWorker
+                            ? AppStrings.monitoringBackendNote
+                            : AppStrings.monitoringPrototypeNote,
+                        child: const Padding(
+                          padding: EdgeInsets.all(6),
+                          child: Icon(Icons.info_outline_rounded, size: 18),
                         ),
+                      ),
+                      const SizedBox(width: 4),
+                      IconButton.filledTonal(
+                        key: const Key('monitoring_toggle'),
+                        tooltip: monitoring.status.isRunning ? 'Wstrzymaj' : 'Wznów',
                         onPressed: () => ref
                             .read(liveMonitoringProvider.notifier)
                             .toggleMonitoring(),
@@ -384,76 +416,22 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
                           monitoring.status.isRunning
                               ? Icons.pause_rounded
                               : Icons.play_arrow_rounded,
-                          size: 16,
-                        ),
-                        label: Text(
-                          monitoring.status.isRunning ? 'Wstrzymaj' : 'Wznów',
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      FilterChip(
-                        label: const Text(AppStrings.hudSpecies),
-                        selected: monitoring.showSpeciesHud,
-                        onSelected: (v) => ref
-                            .read(liveMonitoringProvider.notifier)
-                            .setHudVisibility(species: v),
-                      ),
-                      FilterChip(
-                        label: const Text(AppStrings.hudDiseases),
-                        selected: monitoring.showDiseaseHud,
-                        onSelected: (v) => ref
-                            .read(liveMonitoringProvider.notifier)
-                            .setHudVisibility(disease: v),
-                      ),
-                      FilterChip(
-                        label: const Text(AppStrings.hudBehavior),
-                        selected: monitoring.showBehaviorHud,
-                        onSelected: (v) => ref
-                            .read(liveMonitoringProvider.notifier)
-                            .setHudVisibility(behavior: v),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 4),
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      const Text(
-                        'Interwał próbkowania:',
-                        style: TextStyle(fontSize: 12),
-                      ),
-                      ...[1, 2, 5, 10].map((sec) {
-                        final active =
-                            monitoring.status.samplingIntervalSeconds == sec;
-                        return ChoiceChip(
-                          visualDensity: VisualDensity.compact,
-                          label: Text('${sec}s'),
-                          selected: active,
-                          onSelected: (_) => ref
-                              .read(liveMonitoringProvider.notifier)
-                              .setSamplingInterval(sec),
-                        );
-                      }),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       StatusBadge(
                         label: monitoring.status.isRemoteBackendWorker
-                            ? 'Worker 24/7 (Backend)'
-                            : 'Tryb lokalny (Prototyp)',
+                            ? 'Backend'
+                            : 'Lokalnie',
+                        icon: monitoring.status.isRemoteBackendWorker
+                            ? Icons.cloud_done_outlined
+                            : Icons.phone_iphone_rounded,
                         color: monitoring.status.isRemoteBackendWorker
                             ? AppColors.healthy
                             : AppColors.secondaryCyan,
@@ -461,12 +439,10 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
                       if (monitoring.status.isRemoteBackendWorker)
                         StatusBadge(
                           label: switch (monitoring.wsConnectionState) {
-                            WsConnectionState.connected => 'WebSocket: Połączony',
-                            WsConnectionState.connecting => 'WebSocket: Łączenie...',
-                            WsConnectionState.reconnecting =>
-                              'WebSocket: Ponowne łączenie...',
-                            WsConnectionState.disconnected =>
-                              'WebSocket: Rozłączony',
+                            WsConnectionState.connected => 'Połączono',
+                            WsConnectionState.connecting => 'Łączenie…',
+                            WsConnectionState.reconnecting => 'Ponowne łączenie…',
+                            WsConnectionState.disconnected => 'Rozłączono',
                           },
                           color: switch (monitoring.wsConnectionState) {
                             WsConnectionState.connected => AppColors.healthy,
@@ -478,20 +454,73 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
                           pulsing: monitoring.wsConnectionState ==
                               WsConnectionState.connected,
                         ),
-                      Text(
-                        'Czas pracy: ${monitoring.status.uptime.inMinutes} min',
-                        style: Theme.of(context).textTheme.labelSmall,
+                      StatusBadge(
+                        label: '${monitoring.status.uptime.inMinutes} min',
+                        icon: Icons.timer_outlined,
+                        color: AppColors.secondaryCyan,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    monitoring.status.isRemoteBackendWorker
-                        ? AppStrings.monitoringBackendNote
-                        : AppStrings.monitoringPrototypeNote,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontSize: 11.5,
+                  const Divider(height: 22),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      FilterChip(
+                        avatar: const Icon(Icons.set_meal_outlined, size: 16),
+                        label: const Text(AppStrings.hudSpecies),
+                        selected: monitoring.showSpeciesHud,
+                        showCheckmark: false,
+                        onSelected: (v) => ref
+                            .read(liveMonitoringProvider.notifier)
+                            .setHudVisibility(species: v),
+                      ),
+                      FilterChip(
+                        avatar: const Icon(Icons.healing_outlined, size: 16),
+                        label: const Text(AppStrings.hudDiseases),
+                        selected: monitoring.showDiseaseHud,
+                        showCheckmark: false,
+                        onSelected: (v) => ref
+                            .read(liveMonitoringProvider.notifier)
+                            .setHudVisibility(disease: v),
+                      ),
+                      FilterChip(
+                        avatar: const Icon(Icons.directions_run_rounded, size: 16),
+                        label: const Text(AppStrings.hudBehavior),
+                        selected: monitoring.showBehaviorHud,
+                        showCheckmark: false,
+                        onSelected: (v) => ref
+                            .read(liveMonitoringProvider.notifier)
+                            .setHudVisibility(behavior: v),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Tooltip(
+                        message: 'Jak często AI analizuje klatkę',
+                        child: Icon(Icons.shutter_speed_rounded, size: 20),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: SegmentedButton<int>(
+                          showSelectedIcon: false,
+                          style: const ButtonStyle(
+                            visualDensity: VisualDensity.compact,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          segments: [
+                            for (final sec in const [1, 2, 5, 10])
+                              ButtonSegment(value: sec, label: Text('${sec}s')),
+                          ],
+                          selected: {monitoring.status.samplingIntervalSeconds},
+                          onSelectionChanged: (v) => ref
+                              .read(liveMonitoringProvider.notifier)
+                              .setSamplingInterval(v.first),
                         ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -500,6 +529,7 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
 
             // Segmented sub-navigation
             SegmentedButton<_VideoSubView>(
+              showSelectedIcon: false,
               segments: const [
                 ButtonSegment(
                   value: _VideoSubView.detections,
@@ -508,7 +538,7 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
                 ),
                 ButtonSegment(
                   value: _VideoSubView.behavior,
-                  label: Text('Zachowanie'),
+                  label: FittedBox(child: Text('Zachowanie')),
                   icon: Icon(Icons.show_chart_rounded, size: 16),
                 ),
                 ButtonSegment(
@@ -527,6 +557,7 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
                   context,
                   bundle.aquarium.id,
                   detections,
+                  bundle.inhabitants,
                 ),
               _VideoSubView.behavior => _buildBehaviorPanel(context, bundle),
               _VideoSubView.timeline => _buildTimeline(context, bundle),
@@ -540,7 +571,7 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
   Widget _buildVideoFeedLayer(
     TankType tankType,
     CameraSourceMode sourceMode,
-    List<VideoFrameDetection> detections,
+    SmoothFrame frame,
   ) {
     if (sourceMode == CameraSourceMode.phoneCamera &&
         _cameraController != null &&
@@ -561,7 +592,8 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
     }
     return SimulatedTankCanvas(
       tankType: tankType,
-      detections: detections,
+      detections: frame.detections,
+      poses: frame.poses,
     );
   }
 
@@ -569,7 +601,9 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
     BuildContext context,
     String aquariumId,
     List<VideoFrameDetection> detections,
+    List<TankInhabitant> inhabitants,
   ) {
+    final names = fishNamesForFrame(detections, inhabitants);
     if (detections.isEmpty) {
       return const GlassCard(
         child: Text(
@@ -621,7 +655,9 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${d.speciesNamePl} (${d.trackId})',
+                          names[d.trackId] == null
+                              ? '${d.speciesNamePl} (${d.trackId})'
+                              : '${names[d.trackId]} · ${d.speciesNamePl}',
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 2),
@@ -641,6 +677,18 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
                       ],
                     ),
                   ),
+                  if (stockSlotFor(d, detections, inhabitants) case (final inh, final idx))
+                    IconButton(
+                      key: Key('name_track_${d.trackId}'),
+                      tooltip: 'Nadaj imię',
+                      icon: const Icon(Icons.badge_outlined),
+                      onPressed: () => showFishNamesSheet(
+                        context,
+                        inhabitant: inh,
+                        speciesNamePl: d.speciesNamePl,
+                        focusIndex: idx,
+                      ),
+                    ),
                   if (d.hasDisease)
                     const Icon(Icons.chevron_right_rounded,
                         color: AppColors.critical),
@@ -935,6 +983,7 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
     required Offset localPos,
     required Size viewportSize,
     required List<VideoFrameDetection> detections,
+    required List<TankInhabitant> inhabitants,
   }) {
     if (viewportSize.width <= 0 || viewportSize.height <= 0) return;
     final nx = localPos.dx / viewportSize.width;
@@ -957,18 +1006,28 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
         );
       } else {
         final sp = ref.read(speciesMapProvider)[d.speciesId];
+        final slot = stockSlotFor(d, detections, inhabitants);
+        final name = slot?.$1.nameAt(slot.$2);
         showModalBottomSheet<void>(
           context: context,
           showDragHandle: true,
+          isScrollControlled: true,
           builder: (ctx) => SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                4,
+                16,
+                20 + MediaQuery.viewInsetsOf(ctx).bottom,
+              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${d.speciesNamePl} (${d.trackId})',
+                    name == null
+                        ? '${d.speciesNamePl} (${d.trackId})'
+                        : '$name · ${d.speciesNamePl}',
                     style: Theme.of(ctx)
                         .textTheme
                         .titleMedium
@@ -1013,6 +1072,14 @@ class _VideoMonitoringScreenState extends ConsumerState<VideoMonitoringScreen> {
                       style: Theme.of(ctx).textTheme.bodySmall,
                     ),
                   ],
+                  const SizedBox(height: 14),
+                  if (slot != null)
+                    FishNameField(inhabitant: slot.$1, index: slot.$2)
+                  else
+                    Text(
+                      'Aby nadać imię, dodaj ten gatunek do obsady zbiornika.',
+                      style: Theme.of(ctx).textTheme.bodySmall,
+                    ),
                 ],
               ),
             ),

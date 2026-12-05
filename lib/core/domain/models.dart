@@ -288,12 +288,25 @@ class TankInhabitant {
     this.detectionConfidence,
     required this.healthState,
     this.notes = '',
+    this.fishNames = const [],
   });
 
   final String id;
   final String aquariumId;
   final String speciesId;
   final int quantity;
+
+  /// Owner-given names of individual fish: index i names the i-th fish of
+  /// this species in the tank. Empty string = unnamed. May be shorter than
+  /// [quantity].
+  final List<String> fishNames;
+
+  /// Name of the [index]-th individual, or null if it has none.
+  String? nameAt(int index) {
+    if (index < 0 || index >= fishNames.length || index >= quantity) return null;
+    final n = fishNames[index].trim();
+    return n.isEmpty ? null : n;
+  }
   final DateTime addedAt;
   final DiscoverySource discoverySource;
   final double? detectionConfidence;
@@ -310,6 +323,7 @@ class TankInhabitant {
     double? detectionConfidence,
     InhabitantHealthState? healthState,
     String? notes,
+    List<String>? fishNames,
   }) {
     return TankInhabitant(
       id: id ?? this.id,
@@ -321,6 +335,7 @@ class TankInhabitant {
       detectionConfidence: detectionConfidence ?? this.detectionConfidence,
       healthState: healthState ?? this.healthState,
       notes: notes ?? this.notes,
+      fishNames: fishNames ?? this.fishNames,
     );
   }
 }

@@ -42,19 +42,46 @@ class _SensorTodoPanelState extends ConsumerState<SensorTodoPanel> {
       children: [
         Row(
           children: [
-            Expanded(
-              child: Text(
-                'Do wykonania: $pendingCount / ${allTodos.length}',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+            SizedBox(
+              width: 44,
+              height: 44,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CircularProgressIndicator(
+                    value: allTodos.isEmpty
+                        ? 1
+                        : (allTodos.length - pendingCount) / allTodos.length,
+                    strokeWidth: 4,
+                    color: AppColors.healthy,
+                    backgroundColor: AppColors.healthy.withValues(alpha: 0.15),
+                  ),
+                  Center(
+                    child: Text(
+                      '${allTodos.length - pendingCount}/${allTodos.length}',
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11),
+                    ),
+                  ),
+                ],
               ),
             ),
-            FilterChip(
-              visualDensity: VisualDensity.compact,
-              label: const Text('Pokaż ukończone'),
-              selected: _showCompleted,
-              onSelected: (v) => setState(() => _showCompleted = v),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Zadania', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                  Text('$pendingCount do zrobienia', style: Theme.of(context).textTheme.labelSmall),
+                ],
+              ),
             ),
-            const SizedBox(width: 8),
+            IconButton(
+              tooltip: _showCompleted ? 'Ukryj ukończone' : 'Pokaż ukończone',
+              isSelected: _showCompleted,
+              onPressed: () => setState(() => _showCompleted = !_showCompleted),
+              icon: const Icon(Icons.visibility_off_outlined),
+              selectedIcon: const Icon(Icons.visibility_rounded),
+            ),
             FilledButton.tonalIcon(
               style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
               onPressed: () => _showAddTodoDialog(context),

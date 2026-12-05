@@ -83,6 +83,9 @@ class TankInhabitantsTable extends Table {
   TextColumn get healthState => text()();
   TextColumn get notes => text().withDefault(const Constant(''))();
 
+  /// JSON list of individual fish names (schema v3).
+  TextColumn get fishNamesJson => text().withDefault(const Constant('[]'))();
+
   @override
   Set<Column> get primaryKey => {id};
 }
@@ -272,7 +275,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.inMemory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -283,6 +286,12 @@ class AppDatabase extends _$AppDatabase {
               aquariumsTable.closerMonitoringEnabled,
             );
             await m.createTable(careRemindersTable);
+          }
+          if (from < 3) {
+            await m.addColumn(
+              tankInhabitantsTable,
+              tankInhabitantsTable.fishNamesJson,
+            );
           }
         },
       );
@@ -752,6 +761,7 @@ class AppDatabase extends _$AppDatabase {
         detectionConfidence: Value(i.detectionConfidence),
         healthState: Value(i.healthState.name),
         notes: Value(i.notes),
+        fishNamesJson: Value(jsonEncode(i.fishNames)),
       );
 
   TankInhabitant _inhabitantFromRow(TankInhabitantsTableData r) =>
@@ -765,7 +775,16 @@ class AppDatabase extends _$AppDatabase {
         detectionConfidence: r.detectionConfidence,
         healthState: InhabitantHealthState.values.byName(r.healthState),
         notes: r.notes,
+        fishNames: _decodeNames(r.fishNamesJson),
       );
+
+  static List<String> _decodeNames(String raw) {
+    try {
+      return (jsonDecode(raw) as List).map((e) => '$e').toList();
+    } catch (_) {
+      return const [];
+    }
+  }
 
   WaterReadingsTableCompanion _waterReadingToCompanion(WaterReading w) =>
       WaterReadingsTableCompanion(

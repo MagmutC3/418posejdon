@@ -112,8 +112,10 @@ class _AquaSenseShell extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: AppStrings.demoTitle,
-            icon: const Icon(Icons.science_outlined,
-                color: AppColors.secondaryCyan),
+            icon: const Icon(
+              Icons.science_outlined,
+              color: AppColors.secondaryCyan,
+            ),
             onPressed: () => context.push('/demo'),
           ),
           IconButton(
@@ -130,41 +132,52 @@ class _AquaSenseShell extends ConsumerWidget {
         ],
       ),
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: (idx) {
-          navigationShell.goBranch(
-            idx,
-            initialLocation: idx == navigationShell.currentIndex,
-          );
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard_rounded),
-            label: AppStrings.tabDashboard,
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).dividerColor.withValues(alpha: 0.4),
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.videocam_outlined),
-            selectedIcon: Icon(Icons.videocam_rounded),
-            label: AppStrings.tabVideo,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.water_drop_outlined),
-            selectedIcon: Icon(Icons.water_drop_rounded),
-            label: AppStrings.tabWaterSensors,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.auto_awesome_outlined),
-            selectedIcon: Icon(Icons.auto_awesome_rounded),
-            label: AppStrings.tabStockingAdvisor,
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.set_meal_outlined),
-            selectedIcon: Icon(Icons.set_meal_rounded),
-            label: AppStrings.tabAquariums,
-          ),
-        ],
+        ),
+        child: NavigationBar(
+          height: 68,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: (idx) {
+            navigationShell.goBranch(
+              idx,
+              initialLocation: idx == navigationShell.currentIndex,
+            );
+          },
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              selectedIcon: Icon(Icons.dashboard_rounded),
+              label: AppStrings.tabDashboard,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.videocam_outlined),
+              selectedIcon: Icon(Icons.videocam_rounded),
+              label: AppStrings.tabVideo,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.water_drop_outlined),
+              selectedIcon: Icon(Icons.water_drop_rounded),
+              label: AppStrings.tabWaterSensors,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.auto_awesome_outlined),
+              selectedIcon: Icon(Icons.auto_awesome_rounded),
+              label: AppStrings.tabStockingAdvisor,
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.waves_outlined),
+              selectedIcon: Icon(Icons.waves_rounded),
+              label: AppStrings.tabAquariums,
+            ),
+          ],
+        ),
       ),
     );
   }

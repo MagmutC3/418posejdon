@@ -59,7 +59,7 @@ class AquariumsScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Asystent startowy (Dla początkujących)',
+                      'Asystent startowy',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 13.5,
@@ -67,7 +67,7 @@ class AquariumsScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Opisz planowane akwarium własnymi słowami — sprawdzimy braki, ważne kontrole i zgodność gatunków.',
+                      'Opisz plan — sprawdzimy braki i zgodność gatunków.',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -298,38 +298,50 @@ class _TankOverviewCard extends ConsumerWidget {
               ),
             ],
           ),
-          if (waterCtx != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              waterCtx.freshnessLabelPl,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: waterCtx.isStale ? AppColors.warning : null,
+          if (waterCtx != null ||
+              (score != null &&
+                  (score.isDataIncompleteOrUnmonitored ||
+                      score.hasDeviceOutage))) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                if (waterCtx != null)
+                  StatusBadge(
+                    icon: Icons.science_outlined,
+                    label: waterCtx.ageLabelPl == null
+                        ? 'Brak pomiarów'
+                        : 'Pomiar ${waterCtx.ageLabelPl}',
+                    color: waterCtx.isStale
+                        ? AppColors.warning
+                        : AppColors.secondaryCyan,
                   ),
+                if (score != null &&
+                    (score.isDataIncompleteOrUnmonitored ||
+                        score.hasDeviceOutage))
+                  Tooltip(
+                    message:
+                        '${score.monitoringSummaryPl} — brak alertów nie oznacza braku problemów.',
+                    triggerMode: TooltipTriggerMode.tap,
+                    child: StatusBadge(
+                      icon: Icons.visibility_off_outlined,
+                      label: 'Brak alertów ≠ brak problemów',
+                      color: score.hasDeviceOutage
+                          ? AppColors.critical
+                          : AppColors.warning,
+                    ),
+                  ),
+              ],
             ),
           ],
-          if (score != null &&
-              (score.isDataIncompleteOrUnmonitored || score.hasDeviceOutage)) ...[
-            const SizedBox(height: 4),
-            Text(
-              '⚠ ${score.monitoringSummaryPl} — brak alertów nie oznacza braku problemów.',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: score.hasDeviceOutage
-                        ? AppColors.critical
-                        : AppColors.warning,
-                    fontWeight: FontWeight.w600,
-                  ),
-            ),
-          ],
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          const SizedBox(height: 8),
+          Row(
             children: [
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
+              IconButton(
+                tooltip: tank.closerMonitoringEnabled
+                    ? 'Priorytet włączony'
+                    : 'Oznacz jako priorytet',
                 onPressed: () => ref
                     .read(appActionsProvider)
                     .toggleCloserMonitoring(tank),
@@ -337,32 +349,21 @@ class _TankOverviewCard extends ConsumerWidget {
                   tank.closerMonitoringEnabled
                       ? Icons.star_rounded
                       : Icons.star_border_rounded,
-                  size: 15,
                   color: tank.closerMonitoringEnabled
                       ? AppColors.warning
                       : null,
                 ),
-                label: Text(
-                  tank.closerMonitoringEnabled
-                      ? 'Priorytet WŁ.'
-                      : 'Priorytet',
-                ),
               ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
+              IconButton(
+                tooltip: 'Opieka',
                 onPressed: () {
                   ref.read(selectedAquariumIdProvider.notifier).select(tank.id);
                   context.go('/water?tab=care');
                 },
-                icon: const Icon(Icons.event_repeat_rounded, size: 15),
-                label: const Text('Opieka'),
+                icon: const Icon(Icons.event_repeat_rounded),
               ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
+              IconButton(
+                tooltip: AppStrings.edit,
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -370,31 +371,33 @@ class _TankOverviewCard extends ConsumerWidget {
                     ),
                   );
                 },
-                icon: const Icon(Icons.edit_outlined, size: 15),
-                label: const Text(AppStrings.edit),
+                icon: const Icon(Icons.edit_outlined),
               ),
               if (canDelete)
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    foregroundColor: AppColors.critical,
-                  ),
+                IconButton(
+                  tooltip: AppStrings.delete,
+                  color: AppColors.critical,
                   onPressed: () => _confirmDelete(context, ref),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 15),
-                  label: const Text(AppStrings.delete),
+                  icon: const Icon(Icons.delete_outline_rounded),
                 ),
-              FilledButton.tonal(
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
+              const SizedBox(width: 4),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: FittedBox(
+                    child: FilledButton.tonalIcon(
+                      onPressed: () {
+                        ref.read(selectedAquariumIdProvider.notifier).select(tank.id);
+                        ref
+                            .read(liveMonitoringProvider.notifier)
+                            .runOnDemandFrameScan();
+                        context.go('/dashboard');
+                      },
+                      icon: const Icon(Icons.swap_horiz_rounded, size: 18),
+                      label: const Text('Przełącz'),
+                    ),
+                  ),
                 ),
-                onPressed: () {
-                  ref.read(selectedAquariumIdProvider.notifier).select(tank.id);
-                  ref
-                      .read(liveMonitoringProvider.notifier)
-                      .runOnDemandFrameScan();
-                  context.go('/dashboard');
-                },
-                child: const Text('Przełącz'),
               ),
             ],
           ),

@@ -51,6 +51,7 @@ class _AdvisorScreenState extends ConsumerState<AdvisorScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             SegmentedButton<AdvisorStockingSegment>(
+              showSelectedIcon: false,
               segments: const [
                 ButtonSegment(
                   value: AdvisorStockingSegment.advisor,

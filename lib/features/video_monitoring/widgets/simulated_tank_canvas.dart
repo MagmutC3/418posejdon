@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/models.dart';
+import 'fish_renderer.dart';
+import 'smooth_detections.dart';
 
 /// Interactive underwater aquarium visualization rendered when running in Simulated AI mode
 /// or as a graceful fallback when no hardware camera / permission is available.
@@ -11,11 +13,15 @@ class SimulatedTankCanvas extends StatefulWidget {
     super.key,
     required this.tankType,
     required this.detections,
+    this.poses = const {},
     this.animate = true,
   });
 
   final TankType tankType;
   final List<VideoFrameDetection> detections;
+
+  /// Animated pose per track id (from [SmoothDetectionsBuilder]).
+  final Map<String, FishPose> poses;
   final bool animate;
 
   @override
@@ -54,6 +60,7 @@ class _SimulatedTankCanvasState extends State<SimulatedTankCanvas>
             phase: _controller.value * math.pi * 2,
             tankType: widget.tankType,
             detections: widget.detections,
+            poses: widget.poses,
           ),
           size: Size.infinite,
         );
@@ -67,11 +74,13 @@ class _AquariumScenePainter extends CustomPainter {
     required this.phase,
     required this.tankType,
     required this.detections,
+    required this.poses,
   });
 
   final double phase;
   final TankType tankType;
   final List<VideoFrameDetection> detections;
+  final Map<String, FishPose> poses;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -182,37 +191,24 @@ class _AquariumScenePainter extends CustomPainter {
       final rx = (d.normalizedRect.width * size.width) * 0.34;
       final ry = (d.normalizedRect.height * size.height) * 0.28;
 
-      final fishColor = _fishColorFor(d.speciesId, i);
-      final bodyPaint = Paint()..color = fishColor;
-
-      // Oval body
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset(cx, cy), width: rx * 2, height: ry * 2),
-        bodyPaint,
+      final pose = poses[d.trackId] ??
+          FishPose(
+            kind: swimmerKindFor(d.speciesId),
+            facing: 1,
+            pitch: 0,
+            speed01: 0,
+            tailPhase: phase * 3,
+            finPhase: phase * 5,
+          );
+      paintSwimmer(
+        canvas,
+        center: Offset(cx, cy),
+        rx: rx,
+        ry: ry,
+        color: _fishColorFor(d.speciesId, i),
+        pose: pose,
+        ichSpots: d.diseaseFlag == DiseaseFlag.ich,
       );
-
-      // Tail fin
-      final tailPath = Path()
-        ..moveTo(cx - rx * 0.85, cy)
-        ..lineTo(cx - rx * 1.45, cy - ry * 0.9)
-        ..lineTo(cx - rx * 1.45, cy + ry * 0.9)
-        ..close();
-      canvas.drawPath(tailPath, bodyPaint);
-
-      // Eye
-      canvas.drawCircle(
-        Offset(cx + rx * 0.48, cy - ry * 0.18),
-        2.2,
-        Paint()..color = Colors.black87,
-      );
-
-      // If Ich disease detected, render visible white-spot dots on fish silhouette
-      if (d.diseaseFlag == DiseaseFlag.ich) {
-        final dotPaint = Paint()..color = Colors.white;
-        canvas.drawCircle(Offset(cx - 4, cy - 2), 1.6, dotPaint);
-        canvas.drawCircle(Offset(cx + 3, cy + 3), 1.6, dotPaint);
-        canvas.drawCircle(Offset(cx - 10, cy + 1), 1.4, dotPaint);
-      }
     }
   }
 
@@ -223,6 +219,9 @@ class _AquariumScenePainter extends CustomPainter {
     if (speciesId.contains('razbora')) return const Color(0xFFFB923C);
     if (speciesId.contains('gupik')) return const Color(0xFFA78BFA);
     if (speciesId.contains('kirysek')) return const Color(0xFFCBD5E1);
+    if (speciesId.contains('slimak')) return const Color(0xFFD97706);
+    if (speciesId.contains('krewetka_red')) return const Color(0xFFEF4444);
+    if (speciesId.contains('krewetka')) return const Color(0xFFFDE68A);
     const palette = [
       Color(0xFF2DD4BF),
       Color(0xFF38BDF8),

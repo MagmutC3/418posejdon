@@ -22,26 +22,41 @@ class AdvisorPanel extends ConsumerWidget {
     if (recs.isEmpty) {
       return GlassCard(
         borderColor: AppColors.healthy.withValues(alpha: 0.55),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
-              children: [
-                Icon(Icons.verified_rounded, color: AppColors.healthy),
-                SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'Wszystkie systemy w normie!',
-                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-                  ),
-                ),
-              ],
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppColors.healthy.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.verified_rounded, size: 34, color: AppColors.healthy),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 12),
+            const Text(
+              'Wszystkie systemy w normie!',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+            ),
+            const SizedBox(height: 4),
             Text(
-              'Doradca AI stale koreluje parametry wody, Wideo 24/7, zachowanie ryb i Twój dziennik. '
-              'Brak aktywnych problemów w zbiorniku "${bundle.aquarium.name}".',
+              'Brak aktywnych problemów',
+              textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 14),
+            const Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                StatusBadge(icon: Icons.water_drop_outlined, label: 'Woda', color: AppColors.healthy),
+                StatusBadge(icon: Icons.videocam_outlined, label: 'Wideo', color: AppColors.healthy),
+                StatusBadge(icon: Icons.directions_run_rounded, label: 'Zachowanie', color: AppColors.healthy),
+                StatusBadge(icon: Icons.menu_book_outlined, label: 'Dziennik', color: AppColors.healthy),
+              ],
             ),
           ],
         ),

@@ -8,9 +8,10 @@ abstract final class AppStrings {
 
   // Navigation tabs (5 bottom tabs)
   static const String tabDashboard = 'Pulpit';
-  static const String tabVideo = 'Wideo 24/7';
-  static const String tabWaterSensors = 'Woda i Sensory';
-  static const String tabStockingAdvisor = 'Obsada i Doradca';
+  // Single words: five tabs leave ~75 pt each, longer labels wrap.
+  static const String tabVideo = 'Wideo';
+  static const String tabWaterSensors = 'Woda';
+  static const String tabStockingAdvisor = 'Obsada';
   static const String tabAquariums = 'Akwaria';
 
   // Sub-tabs

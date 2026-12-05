@@ -194,7 +194,7 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
                         : AppColors.healthy,
                   ),
                   const Text(
-                    'Świeżość i kontekst pomiarów',
+                    'Świeżość pomiarów',
                     style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                   ),
                   StatusBadge(
@@ -205,50 +205,83 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                ctxReport.freshnessLabelPl,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(fontWeight: FontWeight.w600),
-              ),
-              if (ctxReport.dataBasisPl.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                const Text(
-                  'Podstawa interpretacji:',
-                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+              const SizedBox(height: 10),
+              if (ctxReport.ageLabelPl != null)
+                Row(
+                  children: [
+                    _FactTile(
+                      icon: Icons.schedule_rounded,
+                      value: ctxReport.ageLabelPl!,
+                      label: 'pomiar',
+                      color: ctxReport.isStale ? AppColors.warning : AppColors.healthy,
+                    ),
+                    const SizedBox(width: 6),
+                    _FactTile(
+                      icon: Icons.sensors_rounded,
+                      value: ctxReport.sourceLabelPl ?? '—',
+                      label: 'źródło',
+                    ),
+                    const SizedBox(width: 6),
+                    _FactTile(
+                      icon: Icons.timeline_rounded,
+                      value: '${ctxReport.readingsCount}',
+                      label: 'pomiarów',
+                    ),
+                    const SizedBox(width: 6),
+                    _FactTile(
+                      icon: Icons.set_meal_outlined,
+                      value: '${ctxReport.speciesCount}',
+                      label: 'gatunków',
+                    ),
+                  ],
+                )
+              else
+                Text(
+                  ctxReport.freshnessLabelPl,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
                 ),
-                ...ctxReport.dataBasisPl.map(
-                  (b) => Text(
-                    '• $b',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ),
-              ],
               if (ctxReport.missingContextPl.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                const Text(
-                  'Brakujący kontekst / luki w danych:',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.warning,
-                  ),
-                ),
+                const SizedBox(height: 10),
                 ...ctxReport.missingContextPl.map(
-                  (m) => Text(
-                    '⚠ $m',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.warning,
+                  (m) => Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.only(top: 1),
+                          child: Icon(Icons.error_outline_rounded, size: 14, color: AppColors.warning),
                         ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            m,
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: AppColors.warning),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
-              const SizedBox(height: 6),
-              Text(
-                ctxReport.cautionNotePl,
-                style: Theme.of(context).textTheme.labelSmall,
+              const SizedBox(height: 8),
+              Tooltip(
+                message: ctxReport.cautionNotePl,
+                triggerMode: TooltipTriggerMode.tap,
+                showDuration: const Duration(seconds: 6),
+                child: Row(
+                  children: [
+                    Icon(Icons.replay_rounded, size: 14, color: Theme.of(context).textTheme.labelSmall?.color),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Niepokojący wynik? Najpierw powtórz pomiar.',
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ),
+                    Icon(Icons.info_outline_rounded, size: 14, color: Theme.of(context).textTheme.labelSmall?.color),
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
               Wrap(
@@ -354,19 +387,45 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(
-                      'Dynamiczne progi dopasowane do obsady',
+                      'Progi dla Twojej obsady',
                       style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Temp: ${bundle.thresholds.tempC.min.toStringAsFixed(1)}–${bundle.thresholds.tempC.max.toStringAsFixed(1)}°C • '
-                'pH: ${bundle.thresholds.ph.min.toStringAsFixed(1)}–${bundle.thresholds.ph.max.toStringAsFixed(1)} • '
-                '${bundle.aquarium.isMarine && bundle.thresholds.salinityPpt != null ? 'Zasolenie: ${bundle.thresholds.salinityPpt!.min.toStringAsFixed(1)}–${bundle.thresholds.salinityPpt!.max.toStringAsFixed(1)} ppt • ' : 'GH: ${bundle.thresholds.ghDgh.min.toStringAsFixed(0)}–${bundle.thresholds.ghDgh.max.toStringAsFixed(0)} °dGH • '}'
-                'NO₃⁻ < ${bundle.thresholds.warningNo3MgL.toStringAsFixed(0)} mg/L',
-                style: Theme.of(context).textTheme.bodySmall,
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  StatusBadge(
+                    icon: Icons.thermostat_rounded,
+                    label: '${bundle.thresholds.tempC.min.toStringAsFixed(1)}–${bundle.thresholds.tempC.max.toStringAsFixed(1)} °C',
+                    color: AppColors.secondaryCyan,
+                  ),
+                  StatusBadge(
+                    icon: Icons.science_outlined,
+                    label: 'pH ${bundle.thresholds.ph.min.toStringAsFixed(1)}–${bundle.thresholds.ph.max.toStringAsFixed(1)}',
+                    color: AppColors.primaryTeal,
+                  ),
+                  if (bundle.aquarium.isMarine && bundle.thresholds.salinityPpt != null)
+                    StatusBadge(
+                      icon: Icons.grain_rounded,
+                      label: '${bundle.thresholds.salinityPpt!.min.toStringAsFixed(1)}–${bundle.thresholds.salinityPpt!.max.toStringAsFixed(1)} ppt',
+                      color: AppColors.secondaryCyan,
+                    )
+                  else
+                    StatusBadge(
+                      icon: Icons.diamond_outlined,
+                      label: 'GH ${bundle.thresholds.ghDgh.min.toStringAsFixed(0)}–${bundle.thresholds.ghDgh.max.toStringAsFixed(0)}',
+                      color: AppColors.secondaryCyan,
+                    ),
+                  StatusBadge(
+                    icon: Icons.eco_outlined,
+                    label: 'NO₃⁻ < ${bundle.thresholds.warningNo3MgL.toStringAsFixed(0)}',
+                    color: AppColors.healthy,
+                  ),
+                ],
               ),
               if (bundle.thresholds.speciesConflictsPl.isNotEmpty) ...[
                 const SizedBox(height: 6),
@@ -1101,6 +1160,41 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
           Expanded(child: Text(label)),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
         ],
+      ),
+    );
+  }
+}
+
+/// Small icon + value + caption tile used instead of descriptive sentences.
+class _FactTile extends StatelessWidget {
+  const _FactTile({required this.icon, required this.value, required this.label, this.color});
+
+  final IconData icon;
+  final String value;
+  final String label;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? AppColors.secondaryCyan;
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        decoration: BoxDecoration(
+          color: c.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, size: 18, color: c),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(value, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            ),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 10)),
+          ],
+        ),
       ),
     );
   }

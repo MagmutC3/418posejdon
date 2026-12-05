@@ -12,9 +12,13 @@ class AquariumHudPainter extends CustomPainter {
     required this.showSpecies,
     required this.showDiseases,
     required this.showBehavior,
+    this.fishNames = const {},
   });
 
   final List<VideoFrameDetection> detections;
+
+  /// Owner-given names by track id (see `fishNamesForFrame`).
+  final Map<String, String> fishNames;
   final bool showSpecies;
   final bool showDiseases;
   final bool showBehavior;
@@ -62,8 +66,11 @@ class AquariumHudPainter extends CustomPainter {
       // Build concise Polish label pills above/below box
       final labelParts = <String>[];
       if (showSpecies) {
+        final name = fishNames[d.trackId];
         labelParts.add(
-          '${d.speciesNamePl} • ${(d.speciesConfidence * 100).round()}%',
+          name == null
+              ? '${d.speciesNamePl} • ${(d.speciesConfidence * 100).round()}%'
+              : '$name · ${d.speciesNamePl} • ${(d.speciesConfidence * 100).round()}%',
         );
       }
       if (isDisease) {

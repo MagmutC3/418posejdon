@@ -47,9 +47,9 @@ void main() {
 
       // Verify Polish UI navigation & default seeded aquarium
       expect(find.text('Pulpit'), findsOneWidget);
-      expect(find.text('Wideo 24/7'), findsOneWidget);
-      expect(find.text('Woda i Sensory'), findsOneWidget);
-      expect(find.text('Obsada i Doradca'), findsOneWidget);
+      expect(find.text('Wideo'), findsOneWidget);
+      expect(find.text('Woda'), findsOneWidget);
+      expect(find.text('Obsada'), findsOneWidget);
       expect(find.text('Akwaria'), findsOneWidget);
       expect(find.text('Akwarium Roślinne 120L'), findsOneWidget);
       expect(find.text('Indeks zdrowia zbiornika'), findsOneWidget);
@@ -67,17 +67,17 @@ void main() {
       expect(find.text('Biotop Amazonka 240L'), findsOneWidget);
 
       // Navigate to Wideo 24/7 tab and confirm simulated canvas fallback renders cleanly
-      await tester.tap(find.text('Wideo 24/7'));
+      await tester.tap(find.text('Wideo'));
       await _pumpTransitions(tester);
-      expect(find.text('Sterowanie monitoringiem 24/7'), findsOneWidget);
+      expect(find.text('Monitoring 24/7'), findsOneWidget);
 
       // Navigate to Woda i Sensory tab
-      await tester.tap(find.text('Woda i Sensory'));
+      await tester.tap(find.text('Woda'));
       await _pumpTransitions(tester);
-      expect(find.text('Dynamiczne progi dopasowane do obsady'), findsOneWidget);
+      expect(find.text('Progi dla Twojej obsady'), findsOneWidget);
 
       // Navigate to Obsada i Doradca tab
-      await tester.tap(find.text('Obsada i Doradca'));
+      await tester.tap(find.text('Obsada'));
       await _pumpTransitions(tester);
       expect(find.text('Doradca AI'), findsOneWidget);
 

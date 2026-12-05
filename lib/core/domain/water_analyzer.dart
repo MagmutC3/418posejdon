@@ -77,9 +77,19 @@ class WaterReadingContextReport {
     required this.dataBasisPl,
     required this.missingContextPl,
     required this.cautionNotePl,
+    this.ageLabelPl,
+    this.sourceLabelPl,
+    this.readingsCount = 0,
+    this.speciesCount = 0,
   });
 
   final bool isStale;
+
+  /// Short facts for compact UI tiles (null when there are no readings).
+  final String? ageLabelPl;
+  final String? sourceLabelPl;
+  final int readingsCount;
+  final int speciesCount;
   final String freshnessLabelPl;
   final List<String> dataBasisPl;
   final List<String> missingContextPl;
@@ -179,6 +189,14 @@ abstract final class WaterSafetyAnalyzer {
       freshnessLabelPl: freshnessLabel,
       dataBasisPl: basis,
       missingContextPl: missing,
+      ageLabelPl: ageText,
+      sourceLabelPl: switch (latest.source) {
+        ReadingSource.sensor => 'Sensor',
+        ReadingSource.manual => 'Test ręczny',
+        ReadingSource.testStrip => 'Pasek',
+      },
+      readingsCount: readings.length,
+      speciesCount: inhabitants.length,
       cautionNotePl:
           'Pojedynczy niepokojący wynik może wynikać z błędu testu, przeterminowanego odczynnika lub pomylenia jednostek. '
           'Zanim podejmiesz radykalne kroki, powtórz pomiar i porównaj go z zachowaniem ryb.',

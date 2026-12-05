@@ -2620,6 +2620,18 @@ class $TankInhabitantsTableTable extends TankInhabitantsTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _fishNamesJsonMeta = const VerificationMeta(
+    'fishNamesJson',
+  );
+  @override
+  late final GeneratedColumn<String> fishNamesJson = GeneratedColumn<String>(
+    'fish_names_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2631,6 +2643,7 @@ class $TankInhabitantsTableTable extends TankInhabitantsTable
     detectionConfidence,
     healthState,
     notes,
+    fishNamesJson,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2718,6 +2731,15 @@ class $TankInhabitantsTableTable extends TankInhabitantsTable
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('fish_names_json')) {
+      context.handle(
+        _fishNamesJsonMeta,
+        fishNamesJson.isAcceptableOrUnknown(
+          data['fish_names_json']!,
+          _fishNamesJsonMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2766,6 +2788,10 @@ class $TankInhabitantsTableTable extends TankInhabitantsTable
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       )!,
+      fishNamesJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fish_names_json'],
+      )!,
     );
   }
 
@@ -2786,6 +2812,9 @@ class TankInhabitantsTableData extends DataClass
   final double? detectionConfidence;
   final String healthState;
   final String notes;
+
+  /// JSON list of individual fish names (schema v3).
+  final String fishNamesJson;
   const TankInhabitantsTableData({
     required this.id,
     required this.aquariumId,
@@ -2796,6 +2825,7 @@ class TankInhabitantsTableData extends DataClass
     this.detectionConfidence,
     required this.healthState,
     required this.notes,
+    required this.fishNamesJson,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2811,6 +2841,7 @@ class TankInhabitantsTableData extends DataClass
     }
     map['health_state'] = Variable<String>(healthState);
     map['notes'] = Variable<String>(notes);
+    map['fish_names_json'] = Variable<String>(fishNamesJson);
     return map;
   }
 
@@ -2827,6 +2858,7 @@ class TankInhabitantsTableData extends DataClass
           : Value(detectionConfidence),
       healthState: Value(healthState),
       notes: Value(notes),
+      fishNamesJson: Value(fishNamesJson),
     );
   }
 
@@ -2847,6 +2879,7 @@ class TankInhabitantsTableData extends DataClass
       ),
       healthState: serializer.fromJson<String>(json['healthState']),
       notes: serializer.fromJson<String>(json['notes']),
+      fishNamesJson: serializer.fromJson<String>(json['fishNamesJson']),
     );
   }
   @override
@@ -2862,6 +2895,7 @@ class TankInhabitantsTableData extends DataClass
       'detectionConfidence': serializer.toJson<double?>(detectionConfidence),
       'healthState': serializer.toJson<String>(healthState),
       'notes': serializer.toJson<String>(notes),
+      'fishNamesJson': serializer.toJson<String>(fishNamesJson),
     };
   }
 
@@ -2875,6 +2909,7 @@ class TankInhabitantsTableData extends DataClass
     Value<double?> detectionConfidence = const Value.absent(),
     String? healthState,
     String? notes,
+    String? fishNamesJson,
   }) => TankInhabitantsTableData(
     id: id ?? this.id,
     aquariumId: aquariumId ?? this.aquariumId,
@@ -2887,6 +2922,7 @@ class TankInhabitantsTableData extends DataClass
         : this.detectionConfidence,
     healthState: healthState ?? this.healthState,
     notes: notes ?? this.notes,
+    fishNamesJson: fishNamesJson ?? this.fishNamesJson,
   );
   TankInhabitantsTableData copyWithCompanion(
     TankInhabitantsTableCompanion data,
@@ -2909,6 +2945,9 @@ class TankInhabitantsTableData extends DataClass
           ? data.healthState.value
           : this.healthState,
       notes: data.notes.present ? data.notes.value : this.notes,
+      fishNamesJson: data.fishNamesJson.present
+          ? data.fishNamesJson.value
+          : this.fishNamesJson,
     );
   }
 
@@ -2923,7 +2962,8 @@ class TankInhabitantsTableData extends DataClass
           ..write('discoverySource: $discoverySource, ')
           ..write('detectionConfidence: $detectionConfidence, ')
           ..write('healthState: $healthState, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('fishNamesJson: $fishNamesJson')
           ..write(')'))
         .toString();
   }
@@ -2939,6 +2979,7 @@ class TankInhabitantsTableData extends DataClass
     detectionConfidence,
     healthState,
     notes,
+    fishNamesJson,
   );
   @override
   bool operator ==(Object other) =>
@@ -2952,7 +2993,8 @@ class TankInhabitantsTableData extends DataClass
           other.discoverySource == this.discoverySource &&
           other.detectionConfidence == this.detectionConfidence &&
           other.healthState == this.healthState &&
-          other.notes == this.notes);
+          other.notes == this.notes &&
+          other.fishNamesJson == this.fishNamesJson);
 }
 
 class TankInhabitantsTableCompanion
@@ -2966,6 +3008,7 @@ class TankInhabitantsTableCompanion
   final Value<double?> detectionConfidence;
   final Value<String> healthState;
   final Value<String> notes;
+  final Value<String> fishNamesJson;
   final Value<int> rowid;
   const TankInhabitantsTableCompanion({
     this.id = const Value.absent(),
@@ -2977,6 +3020,7 @@ class TankInhabitantsTableCompanion
     this.detectionConfidence = const Value.absent(),
     this.healthState = const Value.absent(),
     this.notes = const Value.absent(),
+    this.fishNamesJson = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TankInhabitantsTableCompanion.insert({
@@ -2989,6 +3033,7 @@ class TankInhabitantsTableCompanion
     this.detectionConfidence = const Value.absent(),
     required String healthState,
     this.notes = const Value.absent(),
+    this.fishNamesJson = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        aquariumId = Value(aquariumId),
@@ -3007,6 +3052,7 @@ class TankInhabitantsTableCompanion
     Expression<double>? detectionConfidence,
     Expression<String>? healthState,
     Expression<String>? notes,
+    Expression<String>? fishNamesJson,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3020,6 +3066,7 @@ class TankInhabitantsTableCompanion
         'detection_confidence': detectionConfidence,
       if (healthState != null) 'health_state': healthState,
       if (notes != null) 'notes': notes,
+      if (fishNamesJson != null) 'fish_names_json': fishNamesJson,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3034,6 +3081,7 @@ class TankInhabitantsTableCompanion
     Value<double?>? detectionConfidence,
     Value<String>? healthState,
     Value<String>? notes,
+    Value<String>? fishNamesJson,
     Value<int>? rowid,
   }) {
     return TankInhabitantsTableCompanion(
@@ -3046,6 +3094,7 @@ class TankInhabitantsTableCompanion
       detectionConfidence: detectionConfidence ?? this.detectionConfidence,
       healthState: healthState ?? this.healthState,
       notes: notes ?? this.notes,
+      fishNamesJson: fishNamesJson ?? this.fishNamesJson,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3080,6 +3129,9 @@ class TankInhabitantsTableCompanion
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (fishNamesJson.present) {
+      map['fish_names_json'] = Variable<String>(fishNamesJson.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3098,6 +3150,7 @@ class TankInhabitantsTableCompanion
           ..write('detectionConfidence: $detectionConfidence, ')
           ..write('healthState: $healthState, ')
           ..write('notes: $notes, ')
+          ..write('fishNamesJson: $fishNamesJson, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -10719,6 +10772,7 @@ typedef $$TankInhabitantsTableTableCreateCompanionBuilder =
       Value<double?> detectionConfidence,
       required String healthState,
       Value<String> notes,
+      Value<String> fishNamesJson,
       Value<int> rowid,
     });
 typedef $$TankInhabitantsTableTableUpdateCompanionBuilder =
@@ -10732,6 +10786,7 @@ typedef $$TankInhabitantsTableTableUpdateCompanionBuilder =
       Value<double?> detectionConfidence,
       Value<String> healthState,
       Value<String> notes,
+      Value<String> fishNamesJson,
       Value<int> rowid,
     });
 
@@ -10786,6 +10841,11 @@ class $$TankInhabitantsTableTableFilterComposer
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fishNamesJson => $composableBuilder(
+    column: $table.fishNamesJson,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -10843,6 +10903,11 @@ class $$TankInhabitantsTableTableOrderingComposer
     column: $table.notes,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get fishNamesJson => $composableBuilder(
+    column: $table.fishNamesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TankInhabitantsTableTableAnnotationComposer
@@ -10888,6 +10953,11 @@ class $$TankInhabitantsTableTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get fishNamesJson => $composableBuilder(
+    column: $table.fishNamesJson,
+    builder: (column) => column,
+  );
 }
 
 class $$TankInhabitantsTableTableTableManager
@@ -10942,6 +11012,7 @@ class $$TankInhabitantsTableTableTableManager
                 Value<double?> detectionConfidence = const Value.absent(),
                 Value<String> healthState = const Value.absent(),
                 Value<String> notes = const Value.absent(),
+                Value<String> fishNamesJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TankInhabitantsTableCompanion(
                 id: id,
@@ -10953,6 +11024,7 @@ class $$TankInhabitantsTableTableTableManager
                 detectionConfidence: detectionConfidence,
                 healthState: healthState,
                 notes: notes,
+                fishNamesJson: fishNamesJson,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10966,6 +11038,7 @@ class $$TankInhabitantsTableTableTableManager
                 Value<double?> detectionConfidence = const Value.absent(),
                 required String healthState,
                 Value<String> notes = const Value.absent(),
+                Value<String> fishNamesJson = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TankInhabitantsTableCompanion.insert(
                 id: id,
@@ -10977,6 +11050,7 @@ class $$TankInhabitantsTableTableTableManager
                 detectionConfidence: detectionConfidence,
                 healthState: healthState,
                 notes: notes,
+                fishNamesJson: fishNamesJson,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

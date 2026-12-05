@@ -7,6 +7,7 @@ import '../../core/localization/app_strings.dart';
 import '../../core/state/app_providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
+import 'fish_names_sheet.dart';
 
 /// Feature 7: Suggested Aquarium Stocking, Bioload & Swimming Zone Analyzer,
 /// Compatibility Checker, and Interactive "Symulator przed zakupem" (What-If Planner).
@@ -198,7 +199,34 @@ class _StockingPanelState extends ConsumerState<StockingPanel> {
                             '${sp.scientificName} • ${AppStrings.swimmingZoneLabel(sp.swimmingZone)}',
                             style: Theme.of(context).textTheme.labelSmall,
                           ),
+                          if (inh.fishNames.any((n) => n.trim().isNotEmpty))
+                            Padding(
+                              padding: const EdgeInsets.only(top: 4),
+                              child: Wrap(
+                                spacing: 4,
+                                runSpacing: 4,
+                                children: [
+                                  for (var i = 0; i < inh.quantity; i++)
+                                    if (inh.nameAt(i) != null)
+                                      StatusBadge(
+                                        label: inh.nameAt(i)!,
+                                        color: AppColors.secondaryCyan,
+                                      ),
+                                ],
+                              ),
+                            ),
                         ],
+                      ),
+                    ),
+                    IconButton(
+                      key: Key('name_fish_${inh.id}'),
+                      tooltip: 'Nadaj imiona',
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.badge_outlined),
+                      onPressed: () => showFishNamesSheet(
+                        context,
+                        inhabitant: inh,
+                        speciesNamePl: sp.polishName,
                       ),
                     ),
                     IconButton(

@@ -1030,6 +1030,16 @@ class AppActionsController {
     _refresh();
   }
 
+  /// Saves owner-given names of individual fish of one stock entry.
+  Future<void> setFishNames(TankInhabitant item, List<String> names) async {
+    final trimmed = [for (final n in names.take(item.quantity)) n.trim()];
+    while (trimmed.isNotEmpty && trimmed.last.isEmpty) {
+      trimmed.removeLast();
+    }
+    await _db.upsertInhabitant(item.copyWith(fishNames: trimmed));
+    _refresh();
+  }
+
   Future<void> setInhabitantQuantity(TankInhabitant item, int nextQty) async {
     if (nextQty <= 0) {
       await _db.deleteInhabitant(item.id);

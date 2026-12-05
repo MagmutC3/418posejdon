@@ -27,22 +27,24 @@ class CareRemindersPanel extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Context-first guidance notice
-        GlassCard(
-          borderColor: AppColors.secondaryCyan.withValues(alpha: 0.45),
+        Tooltip(
+          triggerMode: TooltipTriggerMode.tap,
+          showDuration: const Duration(seconds: 6),
+          message:
+              'Sam upływ terminu nie oznacza automatycznie, że zabieg jest konieczny — '
+              'zawsze bierz pod uwagę aktualne parametry wody i kondycję zbiornika.',
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.event_repeat_rounded,
-                  size: 18, color: AppColors.secondaryCyan),
-              const SizedBox(width: 8),
+              const Icon(Icons.lightbulb_outline_rounded,
+                  size: 16, color: AppColors.secondaryCyan),
+              const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'Przypomnienia pielęgnacyjne dla „${bundle.aquarium.name}”. '
-                  'Sam upływ terminu nie oznacza automatycznie, że zabieg jest konieczny — '
-                  'zawsze bierz pod uwagę aktualne parametry wody i kondycję zbiornika.',
-                  style: const TextStyle(fontSize: 12),
+                  'Termin to sugestia — najpierw sprawdź wodę.',
+                  style: Theme.of(context).textTheme.labelSmall,
                 ),
               ),
+              const Icon(Icons.info_outline_rounded, size: 14),
             ],
           ),
         ),
@@ -71,11 +73,19 @@ class CareRemindersPanel extends ConsumerWidget {
             final missed = rem.isMissed;
             final due = rem.effectiveDueAt;
             final diffDays = due.difference(DateTime.now()).inDays;
+            final overdueDays = DateTime.now().difference(due).inDays;
             final dueLabel = missed
-                ? 'Zaległe (${DateTime.now().difference(due).inDays == 0 ? "dzisiaj" : "${DateTime.now().difference(due).inDays} dni temu"} — bez ponawiania uciążliwych alertów)'
-                : (diffDays == 0
-                    ? 'Termin: dzisiaj'
-                    : 'Następny termin: za $diffDays dni');
+                ? (overdueDays == 0 ? 'Zaległe: dziś' : 'Zaległe $overdueDays dni')
+                : (diffDays == 0 ? 'Dziś' : 'Za $diffDays dni');
+            final catIcon = switch (rem.category) {
+              CareReminderCategory.waterChange => Icons.water_drop_outlined,
+              CareReminderCategory.waterTesting => Icons.science_outlined,
+              CareReminderCategory.filterMaintenance => Icons.filter_alt_outlined,
+              CareReminderCategory.fertilization => Icons.eco_outlined,
+              CareReminderCategory.feedingCheck => Icons.restaurant_rounded,
+              CareReminderCategory.custom => Icons.event_note_outlined,
+            };
+            final accent = missed ? AppColors.warning : AppColors.primaryTeal;
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -86,77 +96,89 @@ class CareRemindersPanel extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        StatusBadge(
-                          label: AppStrings.careReminderCategoryLabel(
-                            rem.category,
+                        Tooltip(
+                          message: AppStrings.careReminderCategoryLabel(rem.category),
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.14),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(catIcon, size: 20, color: accent),
                           ),
-                          color: AppColors.primaryTeal,
                         ),
-                        StatusBadge(
-                          label: 'Co ${rem.intervalDays} dni',
-                          color: AppColors.secondaryCyan,
-                        ),
-                        if (missed)
-                          const StatusBadge(
-                            label: 'Pominięte',
-                            color: AppColors.warning,
-                          )
-                        else if (rem.isSnoozed)
-                          const StatusBadge(
-                            label: 'Odłożone',
-                            color: AppColors.secondaryCyan,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                rem.titlePl,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: [
+                                  StatusBadge(
+                                    icon: missed
+                                        ? Icons.warning_amber_rounded
+                                        : Icons.event_rounded,
+                                    label: dueLabel,
+                                    color: accent,
+                                  ),
+                                  StatusBadge(
+                                    icon: Icons.repeat_rounded,
+                                    label: '${rem.intervalDays} dni',
+                                    color: AppColors.secondaryCyan,
+                                  ),
+                                  if (!missed && rem.isSnoozed)
+                                    const StatusBadge(
+                                      icon: Icons.snooze_rounded,
+                                      label: 'Odłożone',
+                                      color: AppColors.secondaryCyan,
+                                    ),
+                                ],
+                              ),
+                            ],
                           ),
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      rem.titlePl,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      dueLabel,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: missed
-                            ? AppColors.warning
-                            : Theme.of(context).colorScheme.onSurface,
-                      ),
-                    ),
                     if (rem.notesPl.isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 8),
                       Text(
                         rem.notesPl,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                     if (rem.contextCheckHintPl.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryTeal.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'Wskazówka kontekstowa: ${rem.contextCheckHintPl}',
-                          style: const TextStyle(fontSize: 11.5),
-                        ),
+                      const SizedBox(height: 8),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.tips_and_updates_outlined,
+                              size: 15, color: AppColors.primaryTeal),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              rem.contextCheckHintPl,
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                     const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                    Row(
                       children: [
                         FilledButton.tonalIcon(
                           style: FilledButton.styleFrom(
@@ -178,27 +200,22 @@ class CareRemindersPanel extends ConsumerWidget {
                           icon: const Icon(Icons.check_rounded, size: 15),
                           label: const Text('Wykonane'),
                         ),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                          ),
+                        const Spacer(),
+                        IconButton(
+                          tooltip: 'Odłóż 2 dni',
                           onPressed: () => ref
                               .read(appActionsProvider)
                               .snoozeCareReminder(
                                 rem,
                                 const Duration(days: 2),
                               ),
-                          icon: const Icon(Icons.snooze_rounded, size: 15),
-                          label: const Text('Odłóż 2 dni'),
+                          icon: const Icon(Icons.snooze_rounded, size: 20),
                         ),
-                        OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            visualDensity: VisualDensity.compact,
-                          ),
+                        IconButton(
+                          tooltip: AppStrings.edit,
                           onPressed: () =>
                               _openReminderDialog(context, ref, existing: rem),
-                          icon: const Icon(Icons.edit_outlined, size: 15),
-                          label: const Text(AppStrings.edit),
+                          icon: const Icon(Icons.edit_outlined, size: 20),
                         ),
                         IconButton(
                           tooltip: 'Usuń przypomnienie',
