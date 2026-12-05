@@ -457,47 +457,60 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
             TrendDirection.stable => Icons.east_rounded,
           };
           return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: 9),
             child: GlassCard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              radius: 20,
               borderColor: e.status == ParameterStatus.optimal
                   ? null
                   : color.withValues(alpha: 0.65),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: color,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          e.labelPl,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                  Row(
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: color,
+                          shape: BoxShape.circle,
                         ),
-                        Text(
-                          'Bezpieczny zakres: ${e.safeRangeLabelPl}',
-                          style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              e.labelPl,
+                              style: const TextStyle(fontWeight: FontWeight.w800),
+                            ),
+                            Text(
+                              'Bezpieczny zakres: ${e.safeRangeLabelPl}',
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                      Icon(trendIcon, size: 16, color: color),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${e.value.toStringAsFixed(e.key == 'nh3MgL' || e.key == 'no2MgL' ? 2 : 1)} ${e.unit}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 15.5,
+                          color: color,
+                          fontFeatures: AppTextStyles.tabular,
+                        ),
+                      ),
+                    ],
                   ),
-                  Icon(trendIcon, size: 16, color: color),
-                  const SizedBox(width: 6),
-                  Text(
-                    '${e.value.toStringAsFixed(e.key == 'nh3MgL' || e.key == 'no2MgL' ? 2 : 1)} ${e.unit}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 15,
-                      color: color,
-                    ),
+                  const SizedBox(height: 8),
+                  SafeZoneRangeBar(
+                    normalizedPosition:
+                        estimateRangeBarPosition(e.value, e.key),
+                    statusColor: color,
                   ),
                 ],
               ),
@@ -719,12 +732,21 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
           LineChartBarData(
             spots: spots,
             isCurved: true,
-            color: AppColors.primaryTeal,
-            barWidth: 3,
+            gradient: const LinearGradient(
+              colors: [AppColors.oceanBlue, AppColors.primaryTeal],
+            ),
+            barWidth: 3.2,
             dotData: FlDotData(show: spots.length <= 16),
             belowBarData: BarAreaData(
               show: true,
-              color: AppColors.primaryTeal.withValues(alpha: 0.14),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  AppColors.oceanBlue.withValues(alpha: 0.22),
+                  AppColors.primaryTeal.withValues(alpha: 0.02),
+                ],
+              ),
             ),
           ),
         ],

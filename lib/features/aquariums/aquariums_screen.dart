@@ -42,16 +42,35 @@ class AquariumsScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 10),
 
-        // Story 2 (Maya): Beginner Setup Assistant Entry Card
+        // Story 2 (Maya): Beginner Setup Assistant Entry Card (Hero Sky-Aqua Banner)
         GlassCard(
-          borderColor: AppColors.secondaryCyan.withValues(alpha: 0.65),
+          borderColor: AppColors.oceanBlue.withValues(alpha: 0.35),
           onTap: () => context.push('/aquariums/assistant'),
           child: Row(
             children: [
-              const Icon(
-                Icons.school_rounded,
-                color: AppColors.secondaryCyan,
-                size: 26,
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [AppColors.secondaryCyan, AppColors.oceanBlue],
+                  ),
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.oceanBlue.withValues(alpha: 0.28),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.auto_awesome_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -62,12 +81,12 @@ class AquariumsScreen extends ConsumerWidget {
                       'Asystent startowy (Dla początkujących)',
                       style: TextStyle(
                         fontWeight: FontWeight.w800,
-                        fontSize: 13.5,
+                        fontSize: 14,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Opisz planowane akwarium własnymi słowami — sprawdzimy braki, ważne kontrole i zgodność gatunków.',
+                      'Opisz planowane akwarium własnymi słowami — Gemini AI sprawdzi braki i zgodność gatunków.',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -77,7 +96,7 @@ class AquariumsScreen extends ConsumerWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
 
         tanksAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
@@ -94,7 +113,7 @@ class AquariumsScreen extends ConsumerWidget {
                     .length;
 
                 return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: 14),
                   child: _TankOverviewCard(
                     tank: tank,
                     isSelected: isSelected,
@@ -118,13 +137,13 @@ class AquariumsScreen extends ConsumerWidget {
                   themeMode == ThemeMode.dark
                       ? Icons.dark_mode_rounded
                       : Icons.light_mode_rounded,
-                  color: AppColors.primaryTeal,
+                  color: AppColors.oceanBlue,
                 ),
                 title: const Text('Motyw Deep-Ocean Dark'),
                 subtitle: Text(
                   themeMode == ThemeMode.dark
                       ? 'Aktywny ciemny motyw oceaniczny'
-                      : 'Aktywny jasny motyw Aqua Light',
+                      : 'Aktywny jasny motyw Sky-Aqua Light',
                 ),
                 value: themeMode == ThemeMode.dark,
                 onChanged: (_) => ref.read(themeModeProvider.notifier).toggle(),
@@ -132,7 +151,7 @@ class AquariumsScreen extends ConsumerWidget {
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.science_rounded,
-                    color: AppColors.secondaryCyan),
+                    color: AppColors.oceanBlue),
                 title: const Text(AppStrings.demoTitle),
                 subtitle: const Text(
                   'Wywołaj skok NH₃, ospę rybią na wideo, Auto-ID lub przyduchę',
@@ -183,12 +202,15 @@ class _TankOverviewCard extends ConsumerWidget {
     final waterCtx = bundle?.waterContextReport;
     final missedReminders = bundle?.missedRemindersCount ?? 0;
     final outageCount = score?.deviceOutages.length ?? 0;
+    final accent = AppColors.tankAccentColor(tank.tankType);
 
     return GlassCard(
+      padding: EdgeInsets.zero,
+      radius: 24,
       borderColor: isSelected
-          ? AppColors.primaryTeal
+          ? accent
           : (outageCount > 0
-              ? AppColors.critical.withValues(alpha: 0.6)
+              ? AppColors.critical.withValues(alpha: 0.65)
               : null),
       onTap: () {
         ref.read(selectedAquariumIdProvider.notifier).select(tank.id);
@@ -198,205 +220,252 @@ class _TankOverviewCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              if (score != null)
-                ArcScoreGauge(
-                  value: score.overallScore.toDouble(),
-                  maxValue: 100,
-                  color: severityColor(score.severity),
-                  centerLabel: '${score.overallScore}',
-                  subLabel: 'pkt',
-                  size: 62,
-                )
-              else
-                const SizedBox(width: 62, height: 62),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          // Illustrated Underwater Biotope Header (Reference Screen 2/3 Card Art)
+          TankBiotopeBanner(
+            tankType: tank.tankType,
+            height: 92,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      if (isSelected)
+                        const StatusBadge(
+                          label: 'Aktywne',
+                          color: AppColors.primaryTeal,
+                          frostedDark: true,
+                        ),
+                      if (tank.closerMonitoringEnabled)
+                        const StatusBadge(
+                          label: 'Priorytet',
+                          color: AppColors.warning,
+                          icon: Icons.star_rounded,
+                          frostedDark: true,
+                        ),
+                      if (tank.is24x7MonitoringEnabled)
+                        const StatusBadge(
+                          label: 'Kamera 24/7',
+                          color: AppColors.primaryTeal,
+                          pulsing: true,
+                          frostedDark: true,
+                        )
+                      else
+                        const StatusBadge(
+                          label: 'Bez kamery 24/7',
+                          color: AppColors.warning,
+                          frostedDark: true,
+                        ),
+                    ],
+                  ),
+                  Text(
+                    '${AppStrings.tankTypeLabel(tank.tankType)} • ${tank.volumeLiters.round()} L',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
+                    if (score != null)
+                      ArcScoreGauge(
+                        value: score.overallScore.toDouble(),
+                        maxValue: 100,
+                        color: severityColor(score.severity),
+                        centerLabel: '${score.overallScore}',
+                        subLabel: 'pkt',
+                        size: 58,
+                      )
+                    else
+                      const SizedBox(width: 58, height: 58),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
                             tank.name,
                             style: const TextStyle(
                               fontWeight: FontWeight.w800,
-                              fontSize: 15,
+                              fontSize: 15.5,
+                              letterSpacing: -0.2,
                             ),
                           ),
-                        ),
-                        if (isSelected)
-                          const StatusBadge(
-                            label: 'Aktywne',
-                            color: AppColors.primaryTeal,
+                          const SizedBox(height: 2),
+                          if (score != null)
+                            Text(
+                              score.statusPl,
+                              style: TextStyle(
+                                color: severityColor(score.severity),
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          const SizedBox(height: 6),
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              if (latestWater != null)
+                                StatusBadge(
+                                  label: tank.isMarine
+                                      ? '${latestWater.tempC.toStringAsFixed(1)}°C • ${latestWater.salinityPpt.toStringAsFixed(1)} ppt'
+                                      : '${latestWater.tempC.toStringAsFixed(1)}°C • pH ${latestWater.ph.toStringAsFixed(1)}',
+                                  color: waterCtx?.isStale == true
+                                      ? AppColors.warning
+                                      : AppColors.oceanBlue,
+                                )
+                              else
+                                const StatusBadge(
+                                  label: 'Brak pomiarów',
+                                  color: AppColors.warning,
+                                ),
+                              if (outageCount > 0)
+                                StatusBadge(
+                                  label: 'Przerwy urządzeń: $outageCount',
+                                  color: AppColors.critical,
+                                  icon: Icons.wifi_off_rounded,
+                                ),
+                              if (unreadAlerts > 0)
+                                StatusBadge(
+                                  label: 'Alerty: $unreadAlerts',
+                                  color: AppColors.critical,
+                                ),
+                              if (missedReminders > 0)
+                                StatusBadge(
+                                  label: 'Zaległe zadania: $missedReminders',
+                                  color: AppColors.warning,
+                                ),
+                            ],
                           ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${AppStrings.tankTypeLabel(tank.tankType)} • ${tank.volumeLiters.round()} L'
-                      '${score != null ? ' • ${score.statusPl}' : ''}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        if (tank.closerMonitoringEnabled)
-                          const StatusBadge(
-                            label: 'Priorytet',
-                            color: AppColors.warning,
-                            icon: Icons.star_rounded,
-                          ),
-                        if (latestWater != null)
-                          StatusBadge(
-                            label:
-                                '${latestWater.tempC.toStringAsFixed(1)}°C • pH ${latestWater.ph.toStringAsFixed(1)}',
-                            color: waterCtx?.isStale == true
-                                ? AppColors.warning
-                                : AppColors.secondaryCyan,
-                          )
-                        else
-                          const StatusBadge(
-                            label: 'Brak pomiarów',
-                            color: AppColors.warning,
-                          ),
-                        if (tank.is24x7MonitoringEnabled)
-                          const StatusBadge(
-                            label: 'Kamera 24/7',
-                            color: AppColors.primaryTeal,
-                            pulsing: true,
-                          )
-                        else
-                          const StatusBadge(
-                            label: 'Bez kamery 24/7',
-                            color: AppColors.warning,
-                          ),
-                        if (outageCount > 0)
-                          StatusBadge(
-                            label: 'Przerwy urządzeń: $outageCount',
-                            color: AppColors.critical,
-                            icon: Icons.wifi_off_rounded,
-                          ),
-                        if (unreadAlerts > 0)
-                          StatusBadge(
-                            label: 'Alerty: $unreadAlerts',
-                            color: AppColors.critical,
-                          ),
-                        if (missedReminders > 0)
-                          StatusBadge(
-                            label: 'Zaległe zadania: $missedReminders',
-                            color: AppColors.warning,
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          if (waterCtx != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              waterCtx.freshnessLabelPl,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: waterCtx.isStale ? AppColors.warning : null,
+                if (waterCtx != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    waterCtx.freshnessLabelPl,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: waterCtx.isStale ? AppColors.warning : null,
+                        ),
                   ),
-            ),
-          ],
-          if (score != null &&
-              (score.isDataIncompleteOrUnmonitored || score.hasDeviceOutage)) ...[
-            const SizedBox(height: 4),
-            Text(
-              '⚠ ${score.monitoringSummaryPl} — brak alertów nie oznacza braku problemów.',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: score.hasDeviceOutage
-                        ? AppColors.critical
-                        : AppColors.warning,
-                    fontWeight: FontWeight.w600,
+                ],
+                if (score != null &&
+                    (score.isDataIncompleteOrUnmonitored ||
+                        score.hasDeviceOutage)) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    '⚠ ${score.monitoringSummaryPl} — brak alertów nie oznacza braku problemów.',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: score.hasDeviceOutage
+                              ? AppColors.critical
+                              : AppColors.warning,
+                          fontWeight: FontWeight.w600,
+                        ),
                   ),
-            ),
-          ],
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
-                onPressed: () => ref
-                    .read(appActionsProvider)
-                    .toggleCloserMonitoring(tank),
-                icon: Icon(
-                  tank.closerMonitoringEnabled
-                      ? Icons.star_rounded
-                      : Icons.star_border_rounded,
-                  size: 15,
-                  color: tank.closerMonitoringEnabled
-                      ? AppColors.warning
-                      : null,
-                ),
-                label: Text(
-                  tank.closerMonitoringEnabled
-                      ? 'Priorytet WŁ.'
-                      : 'Priorytet',
-                ),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
-                onPressed: () {
-                  ref.read(selectedAquariumIdProvider.notifier).select(tank.id);
-                  context.go('/water?tab=care');
-                },
-                icon: const Icon(Icons.event_repeat_rounded, size: 15),
-                label: const Text('Opieka'),
-              ),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => TankWizardScreen(existingAquarium: tank),
+                ],
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () => ref
+                          .read(appActionsProvider)
+                          .toggleCloserMonitoring(tank),
+                      icon: Icon(
+                        tank.closerMonitoringEnabled
+                            ? Icons.star_rounded
+                            : Icons.star_border_rounded,
+                        size: 15,
+                        color: tank.closerMonitoringEnabled
+                            ? AppColors.warning
+                            : null,
+                      ),
+                      label: Text(
+                        tank.closerMonitoringEnabled
+                            ? 'Priorytet WŁ.'
+                            : 'Priorytet',
+                      ),
                     ),
-                  );
-                },
-                icon: const Icon(Icons.edit_outlined, size: 15),
-                label: const Text(AppStrings.edit),
-              ),
-              if (canDelete)
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    foregroundColor: AppColors.critical,
-                  ),
-                  onPressed: () => _confirmDelete(context, ref),
-                  icon: const Icon(Icons.delete_outline_rounded, size: 15),
-                  label: const Text(AppStrings.delete),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () {
+                        ref
+                            .read(selectedAquariumIdProvider.notifier)
+                            .select(tank.id);
+                        context.go('/water?tab=care');
+                      },
+                      icon: const Icon(Icons.event_repeat_rounded, size: 15),
+                      label: const Text('Opieka'),
+                    ),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                TankWizardScreen(existingAquarium: tank),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.edit_outlined, size: 15),
+                      label: const Text(AppStrings.edit),
+                    ),
+                    if (canDelete)
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                          foregroundColor: AppColors.critical,
+                        ),
+                        onPressed: () => _confirmDelete(context, ref),
+                        icon:
+                            const Icon(Icons.delete_outline_rounded, size: 15),
+                        label: const Text(AppStrings.delete),
+                      ),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      onPressed: () {
+                        ref
+                            .read(selectedAquariumIdProvider.notifier)
+                            .select(tank.id);
+                        ref
+                            .read(liveMonitoringProvider.notifier)
+                            .runOnDemandFrameScan();
+                        context.go('/dashboard');
+                      },
+                      child: const Text('Przełącz'),
+                    ),
+                  ],
                 ),
-              FilledButton.tonal(
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                ),
-                onPressed: () {
-                  ref.read(selectedAquariumIdProvider.notifier).select(tank.id);
-                  ref
-                      .read(liveMonitoringProvider.notifier)
-                      .runOnDemandFrameScan();
-                  context.go('/dashboard');
-                },
-                child: const Text('Przełącz'),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
