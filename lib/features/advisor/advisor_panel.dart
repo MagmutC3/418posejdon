@@ -20,9 +20,14 @@ class AdvisorPanel extends ConsumerWidget {
     final recs = bundle.recommendations;
 
     if (recs.isEmpty) {
-      return GlassCard(
-        borderColor: AppColors.healthy.withValues(alpha: 0.55),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
+      return Container(
+        padding: const EdgeInsets.symmetric(vertical: 26),
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: Theme.of(context).dividerColor),
+            bottom: BorderSide(color: Theme.of(context).dividerColor),
+          ),
+        ),
         child: SizedBox(
           width: double.infinity,
           child: Column(

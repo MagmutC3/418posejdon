@@ -29,13 +29,85 @@ class GlassCard extends StatefulWidget {
   State<GlassCard> createState() => _GlassCardState();
 }
 
+class RuleAction extends StatefulWidget {
+  const RuleAction({
+    super.key,
+    required this.onTap,
+    required this.child,
+    this.padding = const EdgeInsets.symmetric(vertical: 14),
+    this.accentColor,
+    this.showArrow = true,
+  });
+
+  final VoidCallback onTap;
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final Color? accentColor;
+  final bool showArrow;
+
+  @override
+  State<RuleAction> createState() => _RuleActionState();
+}
+
+class _RuleActionState extends State<RuleAction> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final accent = widget.accentColor;
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          widget.onTap();
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          padding: widget.padding,
+          decoration: BoxDecoration(
+            color: _pressed
+                ? theme.colorScheme.primary.withValues(alpha: 0.12)
+                : Colors.transparent,
+            border: Border(
+              top: BorderSide(color: theme.dividerColor),
+              bottom: BorderSide(color: theme.dividerColor),
+              left: accent == null
+                  ? BorderSide.none
+                  : BorderSide(color: accent, width: 4),
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(child: widget.child),
+              if (widget.showArrow) ...[
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.arrow_forward_rounded,
+                  size: 18,
+                  color: accent ?? theme.colorScheme.primary,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _GlassCardState extends State<GlassCard> {
   bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final divider = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final statusAccent = widget.borderColor;
     final content = Stack(
       children: [
@@ -57,10 +129,13 @@ class _GlassCardState extends State<GlassCard> {
     );
 
     if (widget.onTap == null) {
-      return Material(
-        color: surface,
-        elevation: 0,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      return Container(
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(color: divider),
+            bottom: BorderSide(color: divider),
+          ),
+        ),
         child: content,
       );
     }
@@ -78,10 +153,13 @@ class _GlassCardState extends State<GlassCard> {
         scale: _pressed ? 0.985 : 1,
         duration: const Duration(milliseconds: 90),
         curve: Curves.easeOut,
-        child: Material(
-          color: surface,
-          elevation: 0,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        child: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: divider),
+              bottom: BorderSide(color: divider),
+            ),
+          ),
           child: content,
         ),
       ),
@@ -106,8 +184,13 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = color.computeLuminance() > 0.58
-        ? const Color(0xFF050E1B)
+    const darkForeground = Color(0xFF030A14);
+    final luminance = color.computeLuminance();
+    final darkContrast =
+        (luminance + 0.05) / (darkForeground.computeLuminance() + 0.05);
+    final lightContrast = 1.05 / (luminance + 0.05);
+    final foreground = darkContrast >= lightContrast
+        ? darkForeground
         : Colors.white;
 
     return Container(
@@ -139,10 +222,10 @@ class StatusBadge extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: foreground,
-                fontSize: 10,
+                fontSize: 11,
                 fontFamily: 'IBMPlexMono',
-                fontWeight: FontWeight.w400,
-                letterSpacing: 0.25,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.15,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -427,17 +510,24 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w700),
+    final divider = Theme.of(context).dividerColor;
+    return Container(
+      padding: const EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: divider)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
           ),
-        ),
-        ?trailing,
-      ],
+          ?trailing,
+        ],
+      ),
     );
   }
 }
