@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/adapters/remote_stubs/llm_assistant_client.dart';
 import '../../core/domain/models.dart';
 import '../../core/domain/water_analyzer.dart';
 import '../../core/localization/app_strings.dart';
@@ -37,6 +38,9 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
   late WaterSensorsSegment _segment;
   String _selectedChartParam = 'no3MgL';
   _TimeRange _timeRange = _TimeRange.d7;
+  bool _isExplainingWater = false;
+  String? _explainedTankId;
+  WaterExplanationResult? _waterExplanation;
 
   @override
   void initState() {
@@ -246,6 +250,83 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
                 ctxReport.cautionNotePl,
                 style: Theme.of(context).textTheme.labelSmall,
               ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  FilledButton.tonalIcon(
+                    style: FilledButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: _isExplainingWater
+                        ? null
+                        : () => _explainWaterWithLlm(bundle),
+                    icon: _isExplainingWater
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.auto_awesome_rounded, size: 15),
+                    label: Text(
+                      _isExplainingWater
+                          ? 'Analizuję kontekst...'
+                          : 'Wyjaśnij odczyt (AI / Gemini)',
+                    ),
+                  ),
+                ],
+              ),
+              if (_waterExplanation != null &&
+                  _explainedTankId == bundle.aquarium.id) ...[
+                const Divider(height: 20),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.psychology_alt_rounded,
+                      size: 16,
+                      color: AppColors.secondaryCyan,
+                    ),
+                    const Text(
+                      'Interpretacja w kontekście zbiornika',
+                      style:
+                          TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5),
+                    ),
+                    StatusBadge(
+                      label: _waterExplanation!.providerUsed,
+                      color: AppColors.secondaryCyan,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _waterExplanation!.summaryPl,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                if (_waterExplanation!.cautiousNextStepsPl.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Ostrożne kroki weryfikacji:',
+                    style:
+                        TextStyle(fontWeight: FontWeight.w700, fontSize: 11.5),
+                  ),
+                  ..._waterExplanation!.cautiousNextStepsPl.map(
+                    (step) => Text(
+                      '• $step',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 4),
+                Text(
+                  _waterExplanation!.uncertaintyDisclaimerPl,
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ],
             ],
           ),
         ),
@@ -283,7 +364,7 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
               Text(
                 'Temp: ${bundle.thresholds.tempC.min.toStringAsFixed(1)}–${bundle.thresholds.tempC.max.toStringAsFixed(1)}°C • '
                 'pH: ${bundle.thresholds.ph.min.toStringAsFixed(1)}–${bundle.thresholds.ph.max.toStringAsFixed(1)} • '
-                'GH: ${bundle.thresholds.ghDgh.min.toStringAsFixed(0)}–${bundle.thresholds.ghDgh.max.toStringAsFixed(0)} °dGH • '
+                '${bundle.aquarium.isMarine && bundle.thresholds.salinityPpt != null ? 'Zasolenie: ${bundle.thresholds.salinityPpt!.min.toStringAsFixed(1)}–${bundle.thresholds.salinityPpt!.max.toStringAsFixed(1)} ppt • ' : 'GH: ${bundle.thresholds.ghDgh.min.toStringAsFixed(0)}–${bundle.thresholds.ghDgh.max.toStringAsFixed(0)} °dGH • '}'
                 'NO₃⁻ < ${bundle.thresholds.warningNo3MgL.toStringAsFixed(0)} mg/L',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -340,6 +421,8 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
+                    if (bundle.aquarium.isMarine)
+                      _paramChip('salinityPpt', 'Zasolenie (ppt)'),
                     _paramChip('no3MgL', 'NO₃⁻'),
                     _paramChip('tempC', 'Temp (°C)'),
                     _paramChip('ph', 'pH'),
@@ -456,6 +539,7 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
                           const SizedBox(height: 2),
                           Text(
                             'Temp ${r.tempC.toStringAsFixed(1)}°C • pH ${r.ph.toStringAsFixed(1)} • '
+                            '${bundle.aquarium.isMarine ? 'Zasolenie ${r.salinityPpt.toStringAsFixed(1)} ppt • ' : ''}'
                             'NH₃ ${r.nh3MgL.toStringAsFixed(2)} • NO₂⁻ ${r.no2MgL.toStringAsFixed(2)} • '
                             'NO₃⁻ ${r.no3MgL.toStringAsFixed(0)} mg/L',
                             style: Theme.of(context).textTheme.bodySmall,
@@ -515,6 +599,37 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
     );
   }
 
+  Future<void> _explainWaterWithLlm(TankBundle bundle) async {
+    setState(() => _isExplainingWater = true);
+    try {
+      final speciesMap = ref.read(speciesMapProvider);
+      final speciesNames = bundle.inhabitants
+          .map((i) => speciesMap[i.speciesId]?.polishName)
+          .whereType<String>()
+          .toList();
+      final recentLogs = bundle.contextLogs
+          .take(5)
+          .map((l) => '${l.titlePl}: ${l.detailsPl}')
+          .toList();
+
+      final result =
+          await ref.read(llmAssistantClientProvider).explainWaterReading(
+                aquarium: bundle.aquarium,
+                recentReadings: bundle.waterReadings,
+                speciesNamesPl: speciesNames,
+                contextReport: bundle.waterContextReport,
+                recentContextLogsPl: recentLogs,
+              );
+      if (!mounted) return;
+      setState(() {
+        _explainedTankId = bundle.aquarium.id;
+        _waterExplanation = result;
+      });
+    } finally {
+      if (mounted) setState(() => _isExplainingWater = false);
+    }
+  }
+
   Widget _buildChart(
     BuildContext context,
     List<WaterReading> readings,
@@ -530,6 +645,7 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
           'nh3MgL' => r.nh3MgL,
           'no2MgL' => r.no2MgL,
           'tdsPpm' => r.tdsPpm,
+          'salinityPpt' => r.salinityPpt,
           _ => r.no3MgL,
         };
 
@@ -549,6 +665,10 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
       'nh3MgL' => (0.0, 0.02),
       'no2MgL' => (0.0, 0.05),
       'tdsPpm' => (120.0, 380.0),
+      'salinityPpt' => (
+          thresholds.salinityPpt?.min ?? 33.0,
+          thresholds.salinityPpt?.max ?? 35.5,
+        ),
       _ => (0.0, thresholds.warningNo3MgL),
     };
 
@@ -643,6 +763,10 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
     );
     final tdsCtrl = TextEditingController(
       text: (base?.tdsPpm ?? 220.0).toStringAsFixed(0),
+    );
+    final salinityCtrl = TextEditingController(
+      text: (base?.salinityPpt ?? (bundle.aquarium.isMarine ? 34.5 : 0.0))
+          .toStringAsFixed(1),
     );
 
     final saved = await showModalBottomSheet<bool>(
@@ -813,6 +937,17 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
                       ),
                     ],
                   ),
+                  if (bundle.aquarium.isMarine) ...[
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: salinityCtrl,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                        labelText: 'Zasolenie (ppt, rafa: 33.0–35.5 ppt)',
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
@@ -851,7 +986,9 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
       ghDgh: parse(ghCtrl, base?.ghDgh ?? 7.0),
       khDkh: parse(khCtrl, base?.khDkh ?? 4.0),
       tdsPpm: parse(tdsCtrl, base?.tdsPpm ?? 220.0),
-      salinityPpt: base?.salinityPpt ?? 0.0,
+      salinityPpt: bundle.aquarium.isMarine
+          ? parse(salinityCtrl, base?.salinityPpt ?? 34.5)
+          : (base?.salinityPpt ?? 0.0),
       dissolvedO2MgL: base?.dissolvedO2MgL ?? 7.5,
       co2Ppm: base?.co2Ppm ?? 15.0,
     );

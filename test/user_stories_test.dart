@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:aquasense_ai/core/adapters/prototype/local_notification_service.dart';
 import 'package:aquasense_ai/core/adapters/remote_stubs/firebase_push_service.dart';
+import 'package:aquasense_ai/core/adapters/remote_stubs/llm_assistant_client.dart';
 import 'package:aquasense_ai/core/database/app_database.dart';
 import 'package:aquasense_ai/core/database/seed_data.dart';
 import 'package:aquasense_ai/core/domain/advisor_engine.dart';
@@ -10,6 +13,8 @@ import 'package:aquasense_ai/core/domain/water_analyzer.dart';
 import 'package:aquasense_ai/core/state/app_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart' as http_testing;
 import 'package:shared_preferences/shared_preferences.dart';
 
 ProviderContainer _createContainer(AppDatabase db) {
@@ -327,6 +332,133 @@ void main() {
             .any((o) => o.deviceId == outage.deviceId),
         isFalse,
       );
+    });
+
+    test('Marine Aquarium Polish (Story 1 Ernest): starter Rafa Morska 180L has priority monitoring & salinity tracking', () async {
+      SharedPreferences.setMockInitialValues({});
+      final db = AppDatabase.inMemory();
+      final container = _createContainer(db);
+      addTearDown(() async {
+        container.dispose();
+        await db.close();
+      });
+
+      final marineBundle = await container
+          .read(tankBundleProvider(SeedData.tankMarineId).future);
+      expect(marineBundle, isNotNull);
+      expect(marineBundle!.aquarium.isMarine, isTrue);
+      expect(marineBundle.aquarium.closerMonitoringEnabled, isTrue);
+      expect(marineBundle.thresholds.salinityPpt, isNotNull);
+      expect(marineBundle.latestWater?.salinityPpt, inInclusiveRange(33.0, 35.5));
+
+      final evals = WaterSafetyAnalyzer.evaluateReading(
+        aquarium: marineBundle.aquarium,
+        latest: marineBundle.latestWater!,
+        previous: marineBundle.previousWater,
+        thresholds: marineBundle.thresholds,
+      );
+      expect(evals.any((e) => e.key == 'salinityPpt'), isTrue);
+    });
+
+    test('Grounded LLM Client (Stories 2 & 3): parses backend Gemini JSON and falls back cleanly offline', () async {
+      final offlineClient = LlmAssistantClient(
+        config: const AppBackendConfig(useProductionBackend: false),
+      );
+      final offlineSetup = await offlineClient.interpretSetup(
+        userDescriptionPl: 'Planuję morskie 150 litrów z błazenkami.',
+        catalog: catalog,
+      );
+      expect(offlineSetup.interpretation.inferredTankType, TankType.marine);
+      expect(offlineSetup.providerUsed, contains('offline'));
+
+      final marineTank = SeedData.buildStarterAquariums(now)
+          .firstWhere((t) => t.id == SeedData.tankMarineId);
+      final marineReadings = SeedData.buildStarterWaterReadings(now)
+          .where((r) => r.aquariumId == SeedData.tankMarineId)
+          .toList();
+      final ctxReport = WaterSafetyAnalyzer.analyzeFreshnessAndContext(
+        aquarium: marineTank,
+        readings: marineReadings,
+        inhabitants: const [],
+        contextLogs: const [],
+        now: now,
+      );
+
+      final offlineExplain = await offlineClient.explainWaterReading(
+        aquarium: marineTank,
+        recentReadings: marineReadings,
+        speciesNamesPl: const ['Błazenek Ocellaris'],
+        contextReport: ctxReport,
+        recentContextLogsPl: const [],
+      );
+      expect(offlineExplain.summaryPl, contains('Rafa Morska 180L'));
+      expect(offlineExplain.cautiousNextStepsPl, isNotEmpty);
+
+      // Mocked backend HTTP returning Gemini 2.5 Flash structured JSON
+      final mockHttp = http_testing.MockClient((req) async {
+        const jsonHeaders = {'content-type': 'application/json; charset=utf-8'};
+        if (req.url.path == '/api/v1/llm/setup-assistant') {
+          return http.Response(
+            jsonEncode({
+              'inferredNamePl': 'Rafa Gemini 150L',
+              'inferredVolumeLiters': 150.0,
+              'volumeWasGuessed': false,
+              'inferredTankType': 'marine',
+              'inferredWaterSource': 'roRemineralized',
+              'matchedSpeciesIds': ['blazenek_okoniowy'],
+              'importantUnknownsPl': ['Brak informacji o odpieniaczu.'],
+              'checksWithReasons': [
+                {
+                  'titlePl': 'Test zasolenia',
+                  'whyItMattersPl': 'Chroni błazenki przed stresem.',
+                  'isTankSpecific': true,
+                }
+              ],
+              'furtherResearchNotesPl': ['Dojrzewanie skały rafowej.'],
+              'honestDisclaimerPl': 'Lista nie gwarantuje sukcesu.',
+              'providerUsed': 'LLM (gemini-2.5-flash)',
+            }),
+            200,
+            headers: jsonHeaders,
+          );
+        }
+        return http.Response(
+          jsonEncode({
+            'summaryPl': 'Zasolenie stabilne 34.4 ppt w Rafie Morskiej 180L.',
+            'dataBasisUsedPl': ['34.4 ppt (sensor)'],
+            'staleOrMissingContextPl': <String>[],
+            'cautiousNextStepsPl': ['Kontroluj dolewkę RODI.'],
+            'uncertaintyDisclaimerPl': 'Wsparcie decyzji, nie diagnoza.',
+            'providerUsed': 'LLM (gemini-2.5-flash)',
+          }),
+          200,
+          headers: jsonHeaders,
+        );
+      });
+
+      final prodClient = LlmAssistantClient(
+        config: const AppBackendConfig(
+          useProductionBackend: true,
+          backendBaseUrl: 'https://api.posejdon.test',
+        ),
+        httpClient: mockHttp,
+      );
+      final llmSetup = await prodClient.interpretSetup(
+        userDescriptionPl: 'Chcę rafę 150L z błazenkami',
+        catalog: catalog,
+      );
+      expect(llmSetup.providerUsed, 'LLM (gemini-2.5-flash)');
+      expect(llmSetup.interpretation.inferredNamePl, 'Rafa Gemini 150L');
+
+      final llmExplain = await prodClient.explainWaterReading(
+        aquarium: marineTank,
+        recentReadings: marineReadings,
+        speciesNamesPl: const ['Błazenek Ocellaris'],
+        contextReport: ctxReport,
+        recentContextLogsPl: const [],
+      );
+      expect(llmExplain.providerUsed, 'LLM (gemini-2.5-flash)');
+      expect(llmExplain.summaryPl, contains('34.4 ppt'));
     });
   });
 }

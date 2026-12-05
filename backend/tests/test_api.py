@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import json
 from datetime import datetime, timezone
 
 from fastapi.testclient import TestClient
@@ -417,3 +418,234 @@ def test_rtp_and_rtsp_stream_capture_worker_and_snapshot_endpoint():
             assert snap["imageBase64"] != ""
 
             client.post("/api/v1/tanks/tank_planted_120/monitoring/stop")
+
+
+def test_llm_setup_assistant_and_water_explain_fallback_and_gemini_http():
+    import httpx
+    from app.services.llm_assistant import LlmAssistantService
+
+    # 1. Offline deterministic fallback (no API key)
+    app_offline = create_app(
+        Settings(database_path=":memory:", mqtt_enabled=False, gemini_api_key=""),
+    )
+    with TestClient(app_offline) as client:
+        setup_res = client.post(
+            "/api/v1/llm/setup-assistant",
+            json={
+                "userDescriptionPl": "Planuję akwarium morskie 180 litrów z błazenkami na wodzie RO.",
+                "availableSpecies": [
+                    {
+                        "id": "blazenek_okoniowy",
+                        "polishName": "Błazenek Ocellaris",
+                        "waterType": "marine",
+                        "minTankLiters": 80,
+                    }
+                ],
+            },
+        )
+        assert setup_res.status_code == 200
+        body = setup_res.json()
+        assert body["inferredTankType"] == "marine"
+        assert body["inferredVolumeLiters"] == 180.0
+        assert "blazenek_okoniowy" in body["matchedSpeciesIds"]
+        assert "nie gwarantują" in body["honestDisclaimerPl"]
+
+        water_res = client.post(
+            "/api/v1/llm/explain-water",
+            json={
+                "aquariumId": "tank_marine_180",
+                "tankName": "Rafa Morska 180L",
+                "tankType": "marine",
+                "volumeLiters": 180.0,
+                "speciesNamesPl": ["Błazenek Ocellaris"],
+                "recentReadings": [
+                    {
+                        "recordedAt": "2026-12-04T12:00:00Z",
+                        "source": "sensor",
+                        "tempC": 25.0,
+                        "ph": 8.2,
+                        "nh3MgL": 0.0,
+                        "no2MgL": 0.0,
+                        "no3MgL": 5.0,
+                        "salinityPpt": 37.2,
+                    }
+                ],
+                "isStale": False,
+                "freshnessLabelPl": "Świeży odczyt (2 min temu)",
+            },
+        )
+        assert water_res.status_code == 200
+        wbody = water_res.json()
+        assert "zasolenie" in wbody["summaryPl"].lower()
+        assert len(wbody["cautiousNextStepsPl"]) >= 2
+
+    # 2. Live Gemini 2.5 Flash OpenAI-compatible HTTP contract (mocked transport)
+    captured: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(request)
+        sent = json.loads(request.content.decode("utf-8"))
+        assert sent["model"] == "gemini-2.5-flash"
+        assert sent["response_format"] == {"type": "json_object"}
+        if "availableSpeciesCatalog" in sent["messages"][1]["content"]:
+            content = json.dumps(
+                {
+                    "inferredNamePl": "Rafa Błazenków 180L",
+                    "inferredVolumeLiters": 180.0,
+                    "volumeWasGuessed": False,
+                    "inferredTankType": "marine",
+                    "inferredWaterSource": "roRemineralized",
+                    "matchedSpeciesIds": ["blazenek_okoniowy"],
+                    "importantUnknownsPl": ["Brak informacji o modelu odpieniacza."],
+                    "checksWithReasons": [
+                        {
+                            "titlePl": "Pomiar zasolenia refraktometrem",
+                            "whyItMattersPl": "Stabilne 33-35 ppt chroni ryby rafowe przed stresem osmotycznym.",
+                            "isTankSpecific": True,
+                        }
+                    ],
+                    "furtherResearchNotesPl": ["Doczytaj o dojrzewaniu żywej skały."],
+                    "honestDisclaimerPl": "Lista nie gwarantuje bezpiecznego akwarium.",
+                }
+            )
+        else:
+            content = json.dumps(
+                {
+                    "summaryPl": "Zasolenie 37.2 ppt przekracza typowe 33-35.5 ppt — zweryfikuj refraktometr.",
+                    "dataBasisUsedPl": ["Rafa Morska 180L: 37.2 ppt (sensor)"],
+                    "staleOrMissingContextPl": ["Brak wpisu o ostatniej dolewce RODI."],
+                    "cautiousNextStepsPl": ["Powtórz pomiar skalibrowanym refraktometrem."],
+                    "uncertaintyDisclaimerPl": "Wsparcie decyzji, nie diagnoza weterynaryjna.",
+                }
+            )
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": content}}]},
+        )
+
+    mock_cfg = Settings(
+        database_path=":memory:",
+        mqtt_enabled=False,
+        gemini_api_key="test-gemini-key-123",
+    )
+    mock_client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    llm_svc = LlmAssistantService(mock_cfg, http_client=mock_client)
+    app_llm = create_app(mock_cfg, custom_llm_service=llm_svc)
+
+    with TestClient(app_llm) as client:
+        h = client.get("/health").json()
+        assert h["llmConfigured"] is True
+        assert h["llmModel"] == "gemini-2.5-flash"
+
+        r1 = client.post(
+            "/api/v1/llm/setup-assistant",
+            json={
+                "userDescriptionPl": "Chcę morskie 180L dla błazenków.",
+                "availableSpecies": [
+                    {
+                        "id": "blazenek_okoniowy",
+                        "polishName": "Błazenek Ocellaris",
+                        "waterType": "marine",
+                        "minTankLiters": 80,
+                    }
+                ],
+            },
+        )
+        assert r1.status_code == 200
+        assert r1.json()["providerUsed"] == "LLM (gemini-2.5-flash)"
+        assert r1.json()["inferredNamePl"] == "Rafa Błazenków 180L"
+
+        r2 = client.post(
+            "/api/v1/llm/explain-water",
+            json={
+                "aquariumId": "tank_marine_180",
+                "tankName": "Rafa Morska 180L",
+                "tankType": "marine",
+                "volumeLiters": 180.0,
+            },
+        )
+        assert r2.status_code == 200
+        assert r2.json()["providerUsed"] == "LLM (gemini-2.5-flash)"
+        assert "37.2 ppt" in r2.json()["summaryPl"]
+
+    assert len(captured) == 2
+    assert captured[0].headers["Authorization"] == "Bearer test-gemini-key-123"
+    assert "generativelanguage.googleapis.com" in str(captured[0].url)
+
+
+def test_vision_vlm_gemini_enforces_story1_safety_prompt():
+    import asyncio
+    import httpx
+    from datetime import datetime, timezone
+    from app.schemas import VisionAnalyzeRequest
+    from app.services.vision_pipeline import build_vision_pipeline
+
+    captured: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(request)
+        sent = json.loads(request.content.decode("utf-8"))
+        sys_prompt = sent["messages"][0]["content"]
+        assert "NEVER recommend or prescribe medications" in sys_prompt
+        assert "NEVER a diagnosis" in sys_prompt
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "detections": [
+                                        {
+                                            "trackId": "ID-01",
+                                            "normalizedRect": {
+                                                "left": 0.2,
+                                                "top": 0.3,
+                                                "width": 0.2,
+                                                "height": 0.15,
+                                            },
+                                            "speciesId": "blazenek_okoniowy",
+                                            "speciesNamePl": "Błazenek Ocellaris",
+                                            "speciesConfidence": 0.91,
+                                            "behaviorTag": "flashing",
+                                            "behaviorConfidence": 0.82,
+                                            "diseaseFlag": "ich",
+                                            "diseaseConfidence": 0.78,
+                                        }
+                                    ],
+                                    "evidenceSummaryPl": "Widoczne drobne jasne punkty na płetwie — wymaga obejrzenia z bliska.",
+                                    "uncertaintyNotePl": "Obserwacja z kamery nie zastępuje diagnozy weterynaryjnej.",
+                                }
+                            )
+                        }
+                    }
+                ]
+            },
+        )
+
+    cfg = Settings(
+        database_path=":memory:",
+        vision_provider="auto",
+        gemini_api_key="test-gemini-vision-key",
+    )
+    mock_client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+    pipeline = build_vision_pipeline(cfg, http_client=mock_client)
+
+    res = asyncio.run(
+        pipeline.analyze(
+            VisionAnalyzeRequest(
+                aquariumId="tank_marine_180",
+                capturedAt=datetime.now(timezone.utc),
+                imageBase64="ZmFrZV9qcGVn",
+                knownSpeciesIds=["blazenek_okoniowy"],
+            )
+        )
+    )
+    assert res.engineName == "Vision LLM (gemini-2.5-flash)"
+    assert len(res.detections) == 1
+    assert res.detections[0].speciesNamePl == "Błazenek Ocellaris"
+    assert "wymaga obejrzenia" in res.evidenceSummaryPl
+    assert "diagnozy" in res.uncertaintyNotePl
+    assert len(captured) == 1
+

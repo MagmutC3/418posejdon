@@ -98,10 +98,10 @@ void main() {
         isTrue,
       );
 
-      // 6. Reset demo data -> restores clean seeded state (3 tanks, healthy planted tank)
+      // 6. Reset demo data -> restores clean seeded state (4 tanks incl. marine reef, healthy planted tank)
       await actions.resetDemoData();
       final tanks = await container.read(aquariumsProvider.future);
-      expect(tanks.length, 3);
+      expect(tanks.length, 4);
       final b6 = await container.read(tankBundleProvider(tankId).future);
       expect(b6!.latestWater!.nh3MgL, 0.0);
       expect(b6.healthScore.overallScore, greaterThanOrEqualTo(85));

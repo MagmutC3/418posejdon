@@ -5,6 +5,7 @@ abstract final class SeedData {
   static const String tankPlantedId = 'tank_planted_120';
   static const String tankAmazonId = 'tank_amazon_240';
   static const String tankHospitalId = 'tank_hospital_30';
+  static const String tankMarineId = 'tank_marine_180';
 
   /// 27 realistic freshwater, invertebrate, and marine species with biological constraints.
   static List<FishSpecies> buildSpeciesCatalog() => const [
@@ -757,6 +758,30 @@ abstract final class SeedData {
           closerMonitoringEnabled: true,
           createdAt: now.subtract(const Duration(days: 12)),
         ),
+        Aquarium(
+          id: tankMarineId,
+          name: 'Rafa Morska 180L',
+          tankType: TankType.marine,
+          volumeLiters: 180,
+          lengthCm: 90,
+          widthCm: 45,
+          heightCm: 45,
+          setupDate: now.subtract(const Duration(days: 145)),
+          cyclingStatus: CyclingStatus.mature,
+          filterDescription: 'Sump 60L + odpieniacz białek + pompa obiegowa 2500 l/h + dolewka ATO',
+          heaterWattage: 200,
+          co2Enabled: false,
+          lightingHoursPerDay: 9.0,
+          substrateType: 'Piasek koralowy aragonitowy + żywa skała 18 kg',
+          plantDensity: PlantDensity.none,
+          waterSource: WaterSource.roRemineralized,
+          feedingSchedule: '2× dziennie (mrożona artemia / lasonogi)',
+          cameraSourceMode: CameraSourceMode.simulated,
+          rtspUrl: 'rtsp://192.168.1.44:554/stream1',
+          is24x7MonitoringEnabled: true,
+          closerMonitoringEnabled: true,
+          createdAt: now.subtract(const Duration(days: 145)),
+        ),
       ];
 
   static List<TankInhabitant> buildStarterInhabitants(DateTime now) => [
@@ -846,7 +871,36 @@ abstract final class SeedData {
           discoverySource: DiscoverySource.videoAutoDetected,
           detectionConfidence: 0.92,
           healthState: InhabitantHealthState.sick,
-          notes: 'W trakcie kuracji przeciwko ospie rybiej (Ich).',
+          notes: 'W trakcie obserwacji pod kątem zmian skórnych.',
+        ),
+        // Tank 4: Rafa Morska 180L (Story 1: Ernest's high-priority saltwater tank)
+        TankInhabitant(
+          id: 'inh_10',
+          aquariumId: tankMarineId,
+          speciesId: 'blazenek_okoniowy',
+          quantity: 2,
+          addedAt: now.subtract(const Duration(days: 110)),
+          discoverySource: DiscoverySource.manual,
+          healthState: InhabitantHealthState.healthy,
+          notes: 'Dobrana para, cenny okaz pod zwiększonym monitoringiem.',
+        ),
+        TankInhabitant(
+          id: 'inh_11',
+          aquariumId: tankMarineId,
+          speciesId: 'pterapogon_kauderni',
+          quantity: 2,
+          addedAt: now.subtract(const Duration(days: 80)),
+          discoverySource: DiscoverySource.manual,
+          healthState: InhabitantHealthState.healthy,
+        ),
+        TankInhabitant(
+          id: 'inh_12',
+          aquariumId: tankMarineId,
+          speciesId: 'krewetka_czyszczaca',
+          quantity: 2,
+          addedAt: now.subtract(const Duration(days: 95)),
+          discoverySource: DiscoverySource.manual,
+          healthState: InhabitantHealthState.healthy,
         ),
       ];
 
@@ -914,6 +968,27 @@ abstract final class SeedData {
           tdsPpm: 320,
           dissolvedO2MgL: 7.4,
           co2Ppm: 2.0,
+        ),
+      );
+
+      // Tank 4: Rafa Morska 180L (stable reef salinity 34.5 ppt, pH 8.2, Temp 25.0°C)
+      readings.add(
+        WaterReading(
+          id: 'wr_t4_$i',
+          aquariumId: tankMarineId,
+          recordedAt: ts,
+          source: ReadingSource.sensor,
+          tempC: double.parse((25.0 + wave * 0.4).toStringAsFixed(1)),
+          ph: double.parse((8.2 + wave * 0.2).toStringAsFixed(2)),
+          nh3MgL: 0.0,
+          no2MgL: 0.0,
+          no3MgL: double.parse((4.5 + (14 - i) * 0.15).toStringAsFixed(1)),
+          ghDgh: 10.0,
+          khDkh: 8.5,
+          tdsPpm: 34500,
+          salinityPpt: double.parse((34.4 + wave * 0.5).toStringAsFixed(1)),
+          dissolvedO2MgL: 7.6,
+          co2Ppm: 0.0,
         ),
       );
     }
@@ -1058,6 +1133,48 @@ abstract final class SeedData {
           unit: 'kl./2s',
           lastUpdatedAt: now,
           mqttTopicPlaceholder: 'rtsp://192.168.1.43:554/stream1',
+        ),
+
+        // Tank 4 sensors (Rafa Morska 180L)
+        SensorDevice(
+          id: 'sen_t4_temp',
+          aquariumId: tankMarineId,
+          namePl: 'Sonda temperatury Rafa 180L',
+          sensorType: SensorType.temperature,
+          connectionMode: SensorConnectionMode.simulated,
+          status: SensorStatus.online,
+          currentValue: 25.0,
+          unit: '°C',
+          batteryPct: 100,
+          lastUpdatedAt: now.subtract(const Duration(minutes: 1)),
+          mqttTopicPlaceholder: 'aquasense/tank_marine_180/sensors/temperature',
+        ),
+        SensorDevice(
+          id: 'sen_t4_sal',
+          aquariumId: tankMarineId,
+          namePl: 'Sonda zasolenia / przewodności (ppt)',
+          sensorType: SensorType.tdsEc,
+          connectionMode: SensorConnectionMode.simulated,
+          status: SensorStatus.online,
+          currentValue: 34.4,
+          unit: 'ppt',
+          batteryPct: 95,
+          lastUpdatedAt: now.subtract(const Duration(minutes: 2)),
+          lastCalibratedAt: now.subtract(const Duration(days: 12)),
+          nextCalibrationDue: now.add(const Duration(days: 18)),
+          mqttTopicPlaceholder: 'aquasense/tank_marine_180/sensors/salinity',
+        ),
+        SensorDevice(
+          id: 'sen_t4_cam',
+          aquariumId: tankMarineId,
+          namePl: 'Kamera 24/7 Rafa Morska (Priorytet)',
+          sensorType: SensorType.ipCamera,
+          connectionMode: SensorConnectionMode.simulated,
+          status: SensorStatus.online,
+          currentValue: 1,
+          unit: 'kl./2s',
+          lastUpdatedAt: now,
+          mqttTopicPlaceholder: 'rtsp://192.168.1.44:554/stream1',
         ),
       ];
 
@@ -1517,6 +1634,19 @@ abstract final class SeedData {
           nextDueAt: now.add(const Duration(hours: 12)),
           contextCheckHintPl:
               'W zbiorniku kwarantannowym ważniejsze od sztywnego kalendarza jest zachowanie ryb i bieżący wynik NO₂⁻.',
+        ),
+        CareReminder(
+          id: 'rem_t4_salinity',
+          aquariumId: tankMarineId,
+          titlePl: 'Kontrola zasolenia refraktometrem i zbiornika dolewki RODI',
+          notesPl:
+              'Cel: stabilne 33.5–35.0 ppt; uzupełniaj odparowaną wodę wyłącznie czystą wodą RODI bez soli.',
+          category: CareReminderCategory.waterTesting,
+          intervalDays: 3,
+          nextDueAt: now.add(const Duration(days: 1)),
+          lastCompletedAt: now.subtract(const Duration(days: 2)),
+          contextCheckHintPl:
+              'Jeśli dolewka ATO działała częściej przez wyższą temperaturę w pokoju, sprawdź zasolenie wcześniej.',
         ),
       ];
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/adapters/remote_stubs/llm_assistant_client.dart';
 import '../../core/domain/models.dart';
 import '../../core/domain/setup_assistant_parser.dart';
 import '../../core/localization/app_strings.dart';
@@ -15,6 +16,7 @@ const _uuid = Uuid();
 /// Lets first-time owners describe their planned tank in natural Polish, review & correct
 /// what the assistant understood, see important unknowns, general vs tank-specific checks,
 /// why each check matters, compatibility research prompts, and an honest non-guarantee notice.
+/// Supports Gemini 2.5 Flash / OpenAI-compatible LLM via backend with instant local fallback.
 class BeginnerSetupAssistantScreen extends ConsumerStatefulWidget {
   const BeginnerSetupAssistantScreen({super.key});
 
@@ -34,6 +36,9 @@ class _BeginnerSetupAssistantScreenState
   WaterSource? _overrideWaterSource;
   List<FishSpecies>? _overrideSpecies;
 
+  bool _isAnalyzingLlm = false;
+  SetupAssistantLlmResult? _llmResult;
+
   @override
   void dispose() {
     _inputCtrl.dispose();
@@ -46,20 +51,57 @@ class _BeginnerSetupAssistantScreenState
       _overrideType = null;
       _overrideWaterSource = null;
       _overrideSpecies = null;
+      _llmResult = null;
     });
+  }
+
+  Future<void> _analyzeWithLlm(List<FishSpecies> catalog) async {
+    final text = _inputCtrl.text.trim();
+    if (text.length < 3) return;
+    setState(() => _isAnalyzingLlm = true);
+    try {
+      final result = await ref.read(llmAssistantClientProvider).interpretSetup(
+            userDescriptionPl: text,
+            catalog: catalog,
+          );
+      if (!mounted) return;
+      setState(() {
+        _llmResult = result;
+        _overrideVolume = null;
+        _overrideType = null;
+        _overrideWaterSource = null;
+        _overrideSpecies = null;
+      });
+    } finally {
+      if (mounted) setState(() => _isAnalyzingLlm = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final catalog = ref.watch(speciesCatalogProvider).asData?.value ?? const [];
-    final interpretation = BeginnerSetupAssistant.interpret(
-      userDescriptionPl: _inputCtrl.text,
-      catalog: catalog,
-      overrideVolumeLiters: _overrideVolume,
-      overrideTankType: _overrideType,
-      overrideWaterSource: _overrideWaterSource,
-      overrideSpecies: _overrideSpecies,
-    );
+    final hasUserOverrides = _overrideVolume != null ||
+        _overrideType != null ||
+        _overrideWaterSource != null ||
+        _overrideSpecies != null;
+    final baseInterpretation =
+        (!hasUserOverrides && _llmResult != null)
+            ? _llmResult!.interpretation
+            : BeginnerSetupAssistant.interpret(
+                userDescriptionPl: _inputCtrl.text,
+                catalog: catalog,
+                overrideVolumeLiters:
+                    _overrideVolume ?? _llmResult?.interpretation.inferredVolumeLiters,
+                overrideTankType:
+                    _overrideType ?? _llmResult?.interpretation.inferredTankType,
+                overrideWaterSource: _overrideWaterSource ??
+                    _llmResult?.interpretation.inferredWaterSource,
+                overrideSpecies:
+                    _overrideSpecies ?? _llmResult?.interpretation.matchedSpecies,
+              );
+    final interpretation = baseInterpretation;
+    final providerBadgeLabel = _llmResult?.providerUsed ??
+        'Podgląd na żywo (lokalny parser)';
 
     return Scaffold(
       appBar: AppBar(
@@ -121,6 +163,34 @@ class _BeginnerSetupAssistantScreenState
                             'Marzę o akwarium morskim 100 litrów z błazenkami na wodzie RO.';
                         _resetOverrides();
                       },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    FilledButton.tonalIcon(
+                      onPressed:
+                          _isAnalyzingLlm ? null : () => _analyzeWithLlm(catalog),
+                      icon: _isAnalyzingLlm
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.auto_awesome_rounded, size: 16),
+                      label: Text(
+                        _isAnalyzingLlm
+                            ? 'Analizuję (LLM)...'
+                            : 'Analizuj z AI (Gemini LLM)',
+                      ),
+                    ),
+                    StatusBadge(
+                      label: providerBadgeLabel,
+                      color: AppColors.secondaryCyan,
                     ),
                   ],
                 ),

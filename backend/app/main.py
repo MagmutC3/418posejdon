@@ -24,16 +24,21 @@ from .schemas import (
     RefreshRequest,
     RegisterRequest,
     SensorStateResponse,
+    SetupAssistantRequest,
+    SetupAssistantResponse,
     SnapshotResponse,
     UserProfileResponse,
     VideoEventLog,
     VisionAnalyzeRequest,
     VisionAnalyzeResponse,
+    WaterExplainRequest,
+    WaterExplainResponse,
     WaterReadingCreate,
 )
 from .services.advisor_rules import build_event_from_vision, evaluate_sensor_alert
 from .services.fcm_service import GoogleFcmService
 from .services.jwe_auth import JweAuthError, JweClaims, JweTokenService, hash_password, verify_password
+from .services.llm_assistant import LlmAssistantService
 from .services.mqtt_bridge import MqttTelemetryBridge
 from .services.rtsp_worker import RtspMonitoringWorkerManager
 from .services.stream_capture import StreamFrameCapturer
@@ -45,10 +50,12 @@ def create_app(
     custom_settings: Settings | None = None,
     custom_fcm_service: GoogleFcmService | None = None,
     custom_capturer: StreamFrameCapturer | None = None,
+    custom_llm_service: LlmAssistantService | None = None,
 ) -> FastAPI:
     cfg = custom_settings or default_settings
     repo = BackendRepository(cfg.database_path)
     vision = build_vision_pipeline(cfg)
+    llm_service = custom_llm_service or LlmAssistantService(cfg)
     ws_manager = TankWebSocketManager()
     jwe_service = JweTokenService(
         secret=cfg.jwe_secret_key,
@@ -80,8 +87,8 @@ def create_app(
         title=cfg.app_name,
         version=cfg.version,
         description=(
-            "Phase 2 Production Backend for AquaSense AI: "
-            "RFC 7516 JWE Authentication, Google FCM HTTP v1 Push, Vision AI, 24/7 RTSP workers, WebSocket, and MQTT IoT."
+            "Phase 2 Production Backend for AquaSense AI / Posejdon: "
+            "Gemini 2.5 Flash LLM & Vision AI, RFC 7516 JWE Authentication, Google FCM HTTP v1 Push, 24/7 RTP/RTSP workers, WebSocket, and MQTT IoT."
         ),
         lifespan=lifespan,
     )
@@ -101,6 +108,7 @@ def create_app(
     app.state.mqtt_bridge = mqtt_bridge
     app.state.jwe_service = jwe_service
     app.state.fcm_service = fcm_service
+    app.state.llm_service = llm_service
 
     def _extract_bearer(authorization: str | None) -> str | None:
         if not authorization:
@@ -155,15 +163,25 @@ def create_app(
 
     @app.get("/health", response_model=HealthResponse, tags=["System"])
     async def health() -> HealthResponse:
+        effective_vision = (
+            "vlm_http"
+            if (
+                cfg.vision_provider == "vlm_http"
+                or (cfg.vision_provider == "auto" and bool(cfg.effective_vlm_api_key))
+            )
+            else "heuristic"
+        )
         return HealthResponse(
             appName=cfg.app_name,
             version=cfg.version,
-            visionProvider=cfg.vision_provider,
+            visionProvider=effective_vision,
             mqttConnected=mqtt_bridge.connected,
             activeWorkers=worker_manager.active_count,
             activeWebSockets=ws_manager.total_connections,
             fcmConfigured=fcm_service.is_configured,
             jweAuthEnabled=True,
+            llmConfigured=cfg.is_llm_configured,
+            llmModel=cfg.llm_model,
         )
 
     # -------------------------------------------------------------------------
@@ -461,6 +479,32 @@ def create_app(
     )
     async def latest_water_reading(tank_id: str) -> WaterReadingCreate | None:
         return repo.get_latest_water_reading(tank_id)
+
+    # -------------------------------------------------------------------------
+    # Grounded LLM Assistant Endpoints (Story 2: Maya & Story 3: Sam)
+    # -------------------------------------------------------------------------
+
+    @app.post(
+        "/api/v1/llm/setup-assistant",
+        response_model=SetupAssistantResponse,
+        dependencies=[Depends(verify_auth)],
+        tags=["LLM Assistant"],
+    )
+    async def llm_setup_assistant(
+        payload: SetupAssistantRequest,
+    ) -> SetupAssistantResponse:
+        return await llm_service.interpret_setup(payload)
+
+    @app.post(
+        "/api/v1/llm/explain-water",
+        response_model=WaterExplainResponse,
+        dependencies=[Depends(verify_auth)],
+        tags=["LLM Assistant"],
+    )
+    async def llm_explain_water(
+        payload: WaterExplainRequest,
+    ) -> WaterExplainResponse:
+        return await llm_service.explain_water(payload)
 
     # -------------------------------------------------------------------------
     # Real-Time 24/7 WebSocket Event Stream (Accepts JWE Token or API Key)

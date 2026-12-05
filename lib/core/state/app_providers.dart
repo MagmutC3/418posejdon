@@ -12,6 +12,7 @@ import '../adapters/prototype/simulated_sensor_repository.dart';
 import '../adapters/prototype/simulated_vision_engine.dart';
 import '../adapters/remote_stubs/backend_auth_and_push_client.dart';
 import '../adapters/remote_stubs/firebase_push_service.dart';
+import '../adapters/remote_stubs/llm_assistant_client.dart';
 import '../adapters/remote_stubs/mqtt_sensor_repository_stub.dart';
 import '../adapters/remote_stubs/remote_vision_api_engine.dart';
 import '../adapters/remote_stubs/websocket_monitoring_service.dart';
@@ -158,6 +159,11 @@ final backendConfigProvider =
 final backendAuthPushClientProvider = Provider<BackendAuthAndPushClient>((ref) {
   final cfg = ref.watch(backendConfigProvider);
   return BackendAuthAndPushClient(config: cfg);
+});
+
+final llmAssistantClientProvider = Provider<LlmAssistantClient>((ref) {
+  final cfg = ref.watch(backendConfigProvider);
+  return LlmAssistantClient(config: cfg);
 });
 
 final webSocketMonitoringServiceProvider =

@@ -84,6 +84,11 @@ class VisionAnalyzeResponse(BaseModel):
     autoDiscoveredSpeciesNamePl: str | None = None
     autoDiscoveredCount: int = 0
     engineName: str = "Backend Vision AI (FastAPI)"
+    evidenceSummaryPl: str = ""
+    uncertaintyNotePl: str = (
+        "Obserwacja z kamery jest niepewnym wsparciem decyzji i nie zastępuje diagnozy weterynaryjnej. "
+        "Posejdon nie przepisuje leków ani dawek na podstawie samego obrazu."
+    )
 
 
 class VideoEventLog(BaseModel):
@@ -184,6 +189,8 @@ class HealthResponse(BaseModel):
     activeWebSockets: int
     fcmConfigured: bool = False
     jweAuthEnabled: bool = True
+    llmConfigured: bool = False
+    llmModel: str = "gemini-2.5-flash"
 
 
 # ---------------------------------------------------------------------------
@@ -254,3 +261,79 @@ class FcmDispatchReport(BaseModel):
     failed: int
     errors: list[str] = Field(default_factory=list)
     samplePayload: dict | None = None
+
+
+# ---------------------------------------------------------------------------
+# Grounded LLM Assistant Schemas (Story 2: Maya & Story 3: Sam)
+# ---------------------------------------------------------------------------
+
+
+class SetupAssistantSpeciesRef(BaseModel):
+    id: str
+    polishName: str
+    waterType: Literal["freshwater", "marine", "brackish"] = "freshwater"
+    minTankLiters: float = 40.0
+
+
+class SetupAssistantRequest(BaseModel):
+    userDescriptionPl: str = Field(min_length=3, max_length=2000)
+    availableSpecies: list[SetupAssistantSpeciesRef] = Field(default_factory=list)
+
+
+class SetupCheckItem(BaseModel):
+    titlePl: str
+    whyItMattersPl: str
+    isTankSpecific: bool = False
+
+
+class SetupAssistantResponse(BaseModel):
+    inferredNamePl: str
+    inferredVolumeLiters: float
+    volumeWasGuessed: bool = False
+    inferredTankType: Literal[
+        "freshwater", "planted", "biotope", "marine", "shrimp", "quarantine"
+    ] = "freshwater"
+    inferredWaterSource: Literal["tap", "roRemineralized", "mixed"] = "tap"
+    matchedSpeciesIds: list[str] = Field(default_factory=list)
+    importantUnknownsPl: list[str] = Field(default_factory=list)
+    checksWithReasons: list[SetupCheckItem] = Field(default_factory=list)
+    furtherResearchNotesPl: list[str] = Field(default_factory=list)
+    honestDisclaimerPl: str
+    providerUsed: str = "Lokalny parser regułowy (brak klucza LLM)"
+
+
+class WaterReadingBrief(BaseModel):
+    recordedAt: datetime
+    source: Literal["sensor", "manual", "testStrip"] = "manual"
+    tempC: float
+    ph: float
+    nh3MgL: float = 0.0
+    no2MgL: float = 0.0
+    no3MgL: float = 0.0
+    ghDgh: float = 7.0
+    khDkh: float = 4.0
+    tdsPpm: float = 200.0
+    salinityPpt: float = 0.0
+
+
+class WaterExplainRequest(BaseModel):
+    aquariumId: str
+    tankName: str
+    tankType: str
+    volumeLiters: float
+    speciesNamesPl: list[str] = Field(default_factory=list)
+    recentReadings: list[WaterReadingBrief] = Field(default_factory=list)
+    isStale: bool = False
+    freshnessLabelPl: str = ""
+    missingContextPl: list[str] = Field(default_factory=list)
+    recentContextLogsPl: list[str] = Field(default_factory=list)
+    userQuestionPl: str = ""
+
+
+class WaterExplainResponse(BaseModel):
+    summaryPl: str
+    dataBasisUsedPl: list[str] = Field(default_factory=list)
+    staleOrMissingContextPl: list[str] = Field(default_factory=list)
+    cautiousNextStepsPl: list[str] = Field(default_factory=list)
+    uncertaintyDisclaimerPl: str
+    providerUsed: str = "Lokalny silnik regułowy (brak klucza LLM)"

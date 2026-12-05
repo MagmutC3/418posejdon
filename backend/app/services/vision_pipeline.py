@@ -140,25 +140,45 @@ class HeuristicVisionPipeline:
 
 class HttpVlmVisionPipeline:
     """
-    Production Vision LLM adapter (OpenAI/Gemini-compatible Chat Completions JSON endpoint).
-    Falls back seamlessly to HeuristicVisionPipeline if the remote VLM is unreachable or misconfigured.
+    Production Multimodal Vision LLM adapter (Gemini 2.5 Flash / OpenAI-compatible JSON endpoint).
+    Enforces Posejdon Story 1 & AGENTS.md safety guardrails: describes visible observations,
+    communicates uncertainty, distinguishes possibility from diagnosis, NEVER prescribes
+    medication or dosing, and falls back cleanly to HeuristicVisionPipeline if offline.
     """
 
-    def __init__(self, settings: Settings, fallback: HeuristicVisionPipeline) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        fallback: HeuristicVisionPipeline,
+        http_client: httpx.AsyncClient | None = None,
+    ) -> None:
         self._settings = settings
         self._fallback = fallback
+        self._http_client = http_client
 
     async def analyze(self, request: VisionAnalyzeRequest) -> VisionAnalyzeResponse:
-        if not self._settings.vlm_endpoint_url or not self._settings.vlm_api_key:
+        endpoint = self._settings.effective_vlm_endpoint_url
+        api_key = self._settings.effective_vlm_api_key
+        if not endpoint or not api_key:
             return await self._fallback.analyze(request)
 
         system_prompt = (
-            "You are an aquatic veterinarian & computer vision detector. "
-            "Analyze the aquarium image and return strict JSON with key 'detections' "
-            "matching VideoFrameDetection schema (Polish speciesNamePl)."
+            "You are Posejdon, an honest aquarium visual-observation assistant (NOT a veterinarian). "
+            "Analyze the aquarium image and return strict JSON with keys: "
+            "'detections' (list matching VideoFrameDetection schema with Polish speciesNamePl), "
+            "'autoDiscoveredSpeciesId' (nullable str), 'autoDiscoveredSpeciesNamePl' (nullable str), "
+            "'autoDiscoveredCount' (int), 'evidenceSummaryPl' (concise Polish description of visible observations), "
+            "and 'uncertaintyNotePl' (Polish note stating uncertainty and limits of camera footage). "
+            "STRICT SAFETY RULES: "
+            "1. Present any health concern strictly as an uncertain possibility to verify in person, NEVER a diagnosis. "
+            "2. NEVER recommend or prescribe medications, chemicals, or dosing. Suggest checking water parameters "
+            "and consulting a qualified aquatic veterinarian instead. "
+            "3. If lighting, blur, reflection, or occlusion make assessment unreliable, state that evidence is insufficient "
+            "and keep diseaseFlag='none' with low confidence rather than claiming the fish are healthy."
         )
         payload = {
             "model": self._settings.vlm_model,
+            "temperature": 0.2,
             "response_format": {"type": "json_object"},
             "messages": [
                 {"role": "system", "content": system_prompt},
@@ -167,7 +187,11 @@ class HttpVlmVisionPipeline:
                     "content": [
                         {
                             "type": "text",
-                            "text": f"Known species IDs: {request.knownSpeciesIds}",
+                            "text": (
+                                f"Aquarium ID: {request.aquariumId}. "
+                                f"Known species IDs: {request.knownSpeciesIds}. "
+                                "Return strict JSON only."
+                            ),
                         },
                         {
                             "type": "image_url",
@@ -180,33 +204,56 @@ class HttpVlmVisionPipeline:
             ],
         }
         try:
-            async with httpx.AsyncClient(timeout=12.0) as client:
-                resp = await client.post(
-                    self._settings.vlm_endpoint_url,
-                    headers={"Authorization": f"Bearer {self._settings.vlm_api_key}"},
+            if self._http_client is not None:
+                resp = await self._http_client.post(
+                    endpoint,
+                    headers={"Authorization": f"Bearer {api_key}"},
                     json=payload,
                 )
-                resp.raise_for_status()
-                body = resp.json()
-                content = body["choices"][0]["message"]["content"]
-                parsed = json.loads(content)
-                dets = [
-                    VideoFrameDetection.model_validate(d)
-                    for d in parsed.get("detections", [])
-                ]
-                return VisionAnalyzeResponse(
-                    detections=dets,
-                    autoDiscoveredSpeciesId=parsed.get("autoDiscoveredSpeciesId"),
-                    autoDiscoveredSpeciesNamePl=parsed.get("autoDiscoveredSpeciesNamePl"),
-                    autoDiscoveredCount=parsed.get("autoDiscoveredCount", 0),
-                    engineName=f"Backend Vision LLM ({self._settings.vlm_model})",
-                )
+            else:
+                async with httpx.AsyncClient(timeout=15.0) as client:
+                    resp = await client.post(
+                        endpoint,
+                        headers={"Authorization": f"Bearer {api_key}"},
+                        json=payload,
+                    )
+            resp.raise_for_status()
+            body = resp.json()
+            content = body["choices"][0]["message"]["content"]
+            parsed = json.loads(content)
+            dets = [
+                VideoFrameDetection.model_validate(d)
+                for d in parsed.get("detections", [])
+            ]
+            return VisionAnalyzeResponse(
+                detections=dets,
+                autoDiscoveredSpeciesId=parsed.get("autoDiscoveredSpeciesId"),
+                autoDiscoveredSpeciesNamePl=parsed.get("autoDiscoveredSpeciesNamePl"),
+                autoDiscoveredCount=parsed.get("autoDiscoveredCount", 0),
+                engineName=f"Vision LLM ({self._settings.vlm_model})",
+                evidenceSummaryPl=str(parsed.get("evidenceSummaryPl", "")),
+                uncertaintyNotePl=str(
+                    parsed.get(
+                        "uncertaintyNotePl",
+                        "Obserwacja wizualna nie zastępuje diagnozy weterynaryjnej; Posejdon nie przepisuje leków.",
+                    )
+                ),
+            )
         except Exception:
             return await self._fallback.analyze(request)
 
 
-def build_vision_pipeline(settings: Settings) -> VisionPipeline:
+def build_vision_pipeline(
+    settings: Settings,
+    http_client: httpx.AsyncClient | None = None,
+) -> VisionPipeline:
     heuristic = HeuristicVisionPipeline()
-    if settings.vision_provider == "vlm_http":
-        return HttpVlmVisionPipeline(settings, fallback=heuristic)
+    if settings.vision_provider == "vlm_http" or (
+        settings.vision_provider == "auto" and bool(settings.effective_vlm_api_key)
+    ):
+        return HttpVlmVisionPipeline(
+            settings,
+            fallback=heuristic,
+            http_client=http_client,
+        )
     return heuristic

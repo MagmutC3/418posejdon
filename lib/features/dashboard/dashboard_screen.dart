@@ -64,14 +64,24 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               );
         final keyEvals = evals
             .where(
-              (e) => const {
-                'tempC',
-                'ph',
-                'nh3MgL',
-                'no2MgL',
-                'no3MgL',
-                'tdsPpm',
-              }.contains(e.key),
+              (e) => (bundle.aquarium.isMarine
+                      ? const {
+                          'tempC',
+                          'ph',
+                          'salinityPpt',
+                          'nh3MgL',
+                          'no2MgL',
+                          'no3MgL',
+                        }
+                      : const {
+                          'tempC',
+                          'ph',
+                          'nh3MgL',
+                          'no2MgL',
+                          'no3MgL',
+                          'tdsPpm',
+                        })
+                  .contains(e.key),
             )
             .toList();
 
