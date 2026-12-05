@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,7 +11,7 @@ import '../theme/app_theme.dart';
 
 /// Flat, high-contrast surface card. Separates content by weight and spacing,
 /// rather than decorative borders.
-class GlassCard extends StatelessWidget {
+class GlassCard extends StatefulWidget {
   const GlassCard({
     super.key,
     required this.child,
@@ -25,27 +26,65 @@ class GlassCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final radius = BorderRadius.circular(8);
+  State<GlassCard> createState() => _GlassCardState();
+}
 
-    return Material(
-      color: surface,
-      borderRadius: radius,
-      clipBehavior: Clip.antiAlias,
-      child: onTap == null
-          ? Padding(padding: padding, child: child)
-          : InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onTap!();
-              },
-              splashColor: (borderColor ?? Theme.of(context).colorScheme.primary)
-                  .withValues(alpha: 0.12),
-              child: Padding(padding: padding, child: child),
-            ),
+class _GlassCardState extends State<GlassCard> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final statusAccent = widget.borderColor;
+    final content = Stack(
+      children: [
+        if (statusAccent != null)
+          Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 4,
+            child: ColoredBox(color: statusAccent),
+          ),
+        Padding(
+          padding: statusAccent == null
+              ? widget.padding
+              : widget.padding.add(const EdgeInsets.only(left: 4)),
+          child: widget.child,
+        ),
+      ],
+    );
+
+    if (widget.onTap == null) {
+      return Material(
+        color: surface,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        child: content,
+      );
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        widget.onTap!();
+      },
+      child: AnimatedScale(
+        scale: _pressed ? 0.985 : 1,
+        duration: const Duration(milliseconds: 90),
+        curve: Curves.easeOut,
+        child: Material(
+          color: surface,
+          elevation: 0,
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          child: content,
+        ),
+      ),
     );
   }
 }
@@ -67,12 +106,13 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final foreground = color.computeLuminance() > 0.58
+        ? const Color(0xFF050E1B)
+        : Colors.white;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(4),
-      ),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.zero),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -82,7 +122,7 @@ class StatusBadge extends StatelessWidget {
               height: 7,
               margin: const EdgeInsets.only(right: 6),
               decoration: BoxDecoration(
-                color: color,
+                color: foreground,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(color: color.withValues(alpha: 0.7), blurRadius: 6),
@@ -90,7 +130,7 @@ class StatusBadge extends StatelessWidget {
               ),
             )
           else if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
+            Icon(icon, size: 13, color: foreground),
             const SizedBox(width: 4),
           ],
           Flexible(
@@ -98,11 +138,11 @@ class StatusBadge extends StatelessWidget {
               label,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: color,
-                fontSize: 11,
+                color: foreground,
+                fontSize: 10,
                 fontFamily: 'IBMPlexMono',
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.55,
+                fontWeight: FontWeight.w400,
+                letterSpacing: 0.25,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -114,16 +154,16 @@ class StatusBadge extends StatelessWidget {
 }
 
 Color severityColor(AlertSeverity severity) => switch (severity) {
-      AlertSeverity.critical => AppColors.critical,
-      AlertSeverity.warning => AppColors.warning,
-      AlertSeverity.info => AppColors.healthy,
-    };
+  AlertSeverity.critical => AppColors.critical,
+  AlertSeverity.warning => AppColors.warning,
+  AlertSeverity.info => AppColors.healthy,
+};
 
 Color tierColor(AlertTier tier) => switch (tier) {
-      AlertTier.critical => AppColors.critical,
-      AlertTier.warning => AppColors.warning,
-      AlertTier.info => AppColors.secondaryCyan,
-    };
+  AlertTier.critical => AppColors.critical,
+  AlertTier.warning => AppColors.warning,
+  AlertTier.info => AppColors.secondaryCyan,
+};
 
 /// Circular arc gauge for Tank Health Score (0-100) or Bioload %.
 class ArcScoreGauge extends StatelessWidget {
@@ -163,22 +203,20 @@ class ArcScoreGauge extends StatelessWidget {
           ),
           Column(
             mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
                 centerLabel,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: color,
-                    ),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800, color: color),
               ),
               Text(
                 subLabel,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .onSurface
-                          .withValues(alpha: 0.72),
-                    ),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: Theme.of(context).colorScheme.onSurface),
               ),
             ],
           ),
@@ -246,16 +284,19 @@ class TankSwitcherPill extends ConsumerWidget {
     final tanksAsync = ref.watch(aquariumsProvider);
     final tanks = tanksAsync.asData?.value ?? const <Aquarium>[];
 
-    return InkWell(
-      borderRadius: BorderRadius.circular(10),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: tanks.isEmpty
           ? null
-          : () => _showSwitcherSheet(context, ref, tanks, active?.id),
+          : () {
+              HapticFeedback.selectionClick();
+              _showSwitcherSheet(context, ref, tanks, active?.id);
+            },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.zero,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -304,9 +345,8 @@ class TankSwitcherPill extends ConsumerWidget {
               children: [
                 Text(
                   'Przełącz aktywne akwarium',
-                  style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(ctx).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),
                 ...tanks.map((tank) {
@@ -348,9 +388,7 @@ class TankSwitcherPill extends ConsumerWidget {
                                 ),
                                 Text(
                                   '${AppStrings.tankTypeLabel(tank.tankType)} • ${tank.volumeLiters.toStringAsFixed(0)} L',
-                                  style: Theme.of(ctx)
-                                      .textTheme
-                                      .bodySmall
+                                  style: Theme.of(ctx).textTheme.bodySmall
                                       ?.copyWith(
                                         color: Theme.of(ctx)
                                             .colorScheme
@@ -382,11 +420,7 @@ class TankSwitcherPill extends ConsumerWidget {
 }
 
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({
-    super.key,
-    required this.title,
-    this.trailing,
-  });
+  const SectionHeader({super.key, required this.title, this.trailing});
 
   final String title;
   final Widget? trailing;
@@ -398,9 +432,8 @@ class SectionHeader extends StatelessWidget {
         Expanded(
           child: Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
         ?trailing,

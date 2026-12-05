@@ -23,42 +23,69 @@ class AdvisorPanel extends ConsumerWidget {
       return GlassCard(
         borderColor: AppColors.healthy.withValues(alpha: 0.55),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
-        child: Column(
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.healthy.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
+        child: SizedBox(
+          width: double.infinity,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.healthy.withValues(alpha: 0.14),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.verified_rounded,
+                  size: 34,
+                  color: AppColors.healthy,
+                ),
               ),
-              child: const Icon(Icons.verified_rounded, size: 34, color: AppColors.healthy),
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Wszystkie systemy w normie!',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Brak aktywnych problemów',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 14),
-            const Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                StatusBadge(icon: Icons.water_drop_outlined, label: 'Woda', color: AppColors.healthy),
-                StatusBadge(icon: Icons.videocam_outlined, label: 'Wideo', color: AppColors.healthy),
-                StatusBadge(icon: Icons.directions_run_rounded, label: 'Zachowanie', color: AppColors.healthy),
-                StatusBadge(icon: Icons.menu_book_outlined, label: 'Dziennik', color: AppColors.healthy),
-              ],
-            ),
-          ],
+              const SizedBox(height: 12),
+              const Text(
+                'Wszystkie systemy w normie!',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Brak aktywnych problemów',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 14),
+              const Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  StatusBadge(
+                    icon: Icons.water_drop_outlined,
+                    label: 'Woda',
+                    color: AppColors.healthy,
+                  ),
+                  StatusBadge(
+                    icon: Icons.videocam_outlined,
+                    label: 'Wideo',
+                    color: AppColors.healthy,
+                  ),
+                  StatusBadge(
+                    icon: Icons.directions_run_rounded,
+                    label: 'Zachowanie',
+                    color: AppColors.healthy,
+                  ),
+                  StatusBadge(
+                    icon: Icons.menu_book_outlined,
+                    label: 'Dziennik',
+                    color: AppColors.healthy,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -66,9 +93,7 @@ class AdvisorPanel extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(
-          title: 'Plany działania Doradcy AI (${recs.length})',
-        ),
+        SectionHeader(title: 'Plany działania Doradcy AI (${recs.length})'),
         const SizedBox(height: 10),
         ...recs.map((rec) {
           final color = severityColor(rec.severity);
@@ -129,7 +154,9 @@ class AdvisorPanel extends ConsumerWidget {
                         color: AppColors.secondaryCyan.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: AppColors.secondaryCyan.withValues(alpha: 0.45),
+                          color: AppColors.secondaryCyan.withValues(
+                            alpha: 0.45,
+                          ),
                         ),
                       ),
                       child: Row(
@@ -174,8 +201,10 @@ class AdvisorPanel extends ConsumerWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('• ',
-                                style: TextStyle(color: AppColors.primaryTeal)),
+                            const Text(
+                              '• ',
+                              style: TextStyle(color: AppColors.primaryTeal),
+                            ),
                             Expanded(
                               child: Text(
                                 tr,
@@ -205,8 +234,11 @@ class AdvisorPanel extends ConsumerWidget {
                         children: [
                           const Row(
                             children: [
-                              Icon(Icons.shield_outlined,
-                                  size: 16, color: AppColors.critical),
+                              Icon(
+                                Icons.shield_outlined,
+                                size: 16,
+                                color: AppColors.critical,
+                              ),
                               SizedBox(width: 6),
                               Expanded(
                                 child: Text(
@@ -258,8 +290,9 @@ class AdvisorPanel extends ConsumerWidget {
                         step.instructionPl,
                         style: TextStyle(
                           fontSize: 12.5,
-                          decoration:
-                              step.isDone ? TextDecoration.lineThrough : null,
+                          decoration: step.isDone
+                              ? TextDecoration.lineThrough
+                              : null,
                         ),
                       ),
                     ),
@@ -279,8 +312,11 @@ class AdvisorPanel extends ConsumerWidget {
                         children: [
                           const Row(
                             children: [
-                              Icon(Icons.question_answer_outlined,
-                                  size: 16, color: AppColors.primaryTeal),
+                              Icon(
+                                Icons.question_answer_outlined,
+                                size: 16,
+                                color: AppColors.primaryTeal,
+                              ),
                               SizedBox(width: 6),
                               Expanded(
                                 child: Text(

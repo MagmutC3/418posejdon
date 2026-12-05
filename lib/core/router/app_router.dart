@@ -106,79 +106,155 @@ class _AquaSenseShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unreadCount = ref.watch(unreadNotificationsCountProvider);
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? AppColors.darkCanvas : AppColors.lightCanvas;
+    final divider = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 12,
-        title: const TankSwitcherPill(),
-        actions: [
-          IconButton(
-            tooltip: AppStrings.demoTitle,
-            icon: const Icon(
-              Icons.science_outlined,
-              color: AppColors.secondaryCyan,
-            ),
-            onPressed: () => context.push('/demo'),
-          ),
-          IconButton(
-            tooltip: 'Powiadomienia',
-            onPressed: () => context.push('/notifications'),
-            icon: Badge(
-              isLabelVisible: unreadCount > 0,
-              label: Text('$unreadCount'),
-              backgroundColor: AppColors.critical,
-              child: const Icon(Icons.notifications_outlined),
-            ),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: navigationShell,
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              color: Theme.of(context).dividerColor.withValues(alpha: 0.4),
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(56),
+        child: ColoredBox(
+          color: surface,
+          child: SafeArea(
+            bottom: false,
+            child: Container(
+              height: 56,
+              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: divider)),
+              ),
+              child: Row(
+                children: [
+                  const Expanded(child: TankSwitcherPill()),
+                  IconButton(
+                    tooltip: AppStrings.demoTitle,
+                    icon: const Icon(
+                      Icons.science_outlined,
+                      color: AppColors.secondaryCyan,
+                    ),
+                    onPressed: () => context.push('/demo'),
+                  ),
+                  IconButton(
+                    tooltip: 'Powiadomienia',
+                    onPressed: () => context.push('/notifications'),
+                    icon: Badge(
+                      isLabelVisible: unreadCount > 0,
+                      label: Text('$unreadCount'),
+                      backgroundColor: AppColors.critical,
+                      child: const Icon(Icons.notifications_outlined),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-        child: NavigationBar(
-          height: 68,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          selectedIndex: navigationShell.currentIndex,
-          onDestinationSelected: (idx) {
-            HapticFeedback.selectionClick();
-            navigationShell.goBranch(
-              idx,
-              initialLocation: idx == navigationShell.currentIndex,
-            );
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard_rounded),
-              label: AppStrings.tabDashboard,
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.videocam_outlined),
-              selectedIcon: Icon(Icons.videocam_rounded),
-              label: AppStrings.tabVideo,
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.water_drop_outlined),
-              selectedIcon: Icon(Icons.water_drop_rounded),
-              label: AppStrings.tabWaterSensors,
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.auto_awesome_outlined),
-              selectedIcon: Icon(Icons.auto_awesome_rounded),
-              label: AppStrings.tabStockingAdvisor,
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.waves_outlined),
-              selectedIcon: Icon(Icons.waves_rounded),
-              label: AppStrings.tabAquariums,
-            ),
-          ],
+      ),
+      body: navigationShell,
+      bottomNavigationBar: _InstrumentNavigation(
+        selectedIndex: navigationShell.currentIndex,
+        onSelected: (idx) {
+          HapticFeedback.selectionClick();
+          navigationShell.goBranch(
+            idx,
+            initialLocation: idx == navigationShell.currentIndex,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _InstrumentNavigation extends StatelessWidget {
+  const _InstrumentNavigation({
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+    final divider = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final surface = isDark ? AppColors.darkCanvas : AppColors.lightCanvas;
+    final items = const [
+      (
+        Icons.dashboard_outlined,
+        Icons.dashboard_rounded,
+        AppStrings.tabDashboard,
+      ),
+      (Icons.videocam_outlined, Icons.videocam_rounded, AppStrings.tabVideo),
+      (
+        Icons.water_drop_outlined,
+        Icons.water_drop_rounded,
+        AppStrings.tabWaterSensors,
+      ),
+      (
+        Icons.auto_awesome_outlined,
+        Icons.auto_awesome_rounded,
+        AppStrings.tabStockingAdvisor,
+      ),
+      (Icons.waves_outlined, Icons.waves_rounded, AppStrings.tabAquariums),
+    ];
+
+    return ColoredBox(
+      color: surface,
+      child: SafeArea(
+        top: false,
+        child: Container(
+          height: 64,
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: divider)),
+          ),
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onSelected(i),
+                    child: ColoredBox(
+                      color: i == selectedIndex
+                          ? Theme.of(context).colorScheme.primary
+                                .withValues(alpha: 0.10)
+                          : Colors.transparent,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            i == selectedIndex ? items[i].$2 : items[i].$1,
+                            size: 20,
+                            color: i == selectedIndex
+                                ? Theme.of(context).colorScheme.primary
+                                : color,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            items[i].$3,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontFamily: 'IBMPlexMono',
+                              fontSize: 8,
+                              fontWeight: FontWeight.w400,
+                              letterSpacing: 0.15,
+                              color: i == selectedIndex
+                                  ? Theme.of(context).colorScheme.primary
+                                  : color,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -67,24 +67,25 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               );
         final keyEvals = evals
             .where(
-              (e) => (bundle.aquarium.isMarine
-                      ? const {
-                          'tempC',
-                          'ph',
-                          'salinityPpt',
-                          'nh3MgL',
-                          'no2MgL',
-                          'no3MgL',
-                        }
-                      : const {
-                          'tempC',
-                          'ph',
-                          'nh3MgL',
-                          'no2MgL',
-                          'no3MgL',
-                          'tdsPpm',
-                        })
-                  .contains(e.key),
+              (e) =>
+                  (bundle.aquarium.isMarine
+                          ? const {
+                              'tempC',
+                              'ph',
+                              'salinityPpt',
+                              'nh3MgL',
+                              'no2MgL',
+                              'no3MgL',
+                            }
+                          : const {
+                              'tempC',
+                              'ph',
+                              'nh3MgL',
+                              'no2MgL',
+                              'no3MgL',
+                              'tdsPpm',
+                            })
+                      .contains(e.key),
             )
             .toList();
 
@@ -92,16 +93,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         final moodLabel = latestBeh == null
             ? 'Brak danych'
             : (latestBeh.surfaceTimePct > 25
-                ? 'Przyducha / silny stres!'
-                : (latestBeh.anomalyScore > 35
-                    ? 'Podwyższony stres'
-                    : 'Spokojne i aktywne'));
+                  ? 'Przyducha / silny stres!'
+                  : (latestBeh.anomalyScore > 35
+                        ? 'Podwyższony stres'
+                        : 'Spokojne i aktywne'));
 
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             // 0. Always-visible Monitoring & Connectivity Status Banner (Stories 1, 5, 6)
-            if (score.hasDeviceOutage || score.isDataIncompleteOrUnmonitored) ...[
+            if (score.hasDeviceOutage ||
+                score.isDataIncompleteOrUnmonitored) ...[
               _OutageBanner(score: score),
               const SizedBox(height: 12),
             ],
@@ -126,9 +128,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       children: [
                         Text(
                           AppStrings.tankHealthScore,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
+                          style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 6),
@@ -191,7 +191,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             // 2. Top Priority Alert / Advisor Card (if any open recommendation)
             if (topRec != null) ...[
               GlassCard(
-                borderColor: severityColor(topRec.severity).withValues(alpha: 0.7),
+                borderColor: severityColor(topRec.severity)
+                    .withValues(alpha: 0.7),
                 onTap: () => context.go('/advisor'),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,7 +254,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             visualDensity: VisualDensity.compact,
                           ),
                           onPressed: () => context.go('/advisor'),
-                          icon: const Icon(Icons.arrow_forward_rounded, size: 15),
+                          icon: const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 15,
+                          ),
                           label: const Text(AppStrings.seeActionPlan),
                         ),
                       ],
@@ -369,7 +373,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               onTap: () => context.go('/advisor'),
               child: Row(
                 children: [
-                  const Icon(Icons.pets_rounded, color: AppColors.secondaryCyan),
+                  const Icon(
+                    Icons.pets_rounded,
+                    color: AppColors.secondaryCyan,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -434,7 +441,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       : dotColor.withValues(alpha: 0.65),
                   onTap: () => context.go('/water'),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
@@ -466,6 +473,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ),
                       Text(
                         '${item.value.toStringAsFixed(item.key == 'nh3MgL' || item.key == 'no2MgL' ? 2 : 1)} ${item.unit}',
+                        textAlign: TextAlign.center,
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 16,
@@ -473,10 +481,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       ),
                       Text(
                         'Norma: ${item.safeRangeLabelPl}',
+                        textAlign: TextAlign.center,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(ctx).textTheme.labelSmall?.copyWith(
-                              fontSize: 10,
-                            ),
+                        style: Theme.of(ctx).textTheme.labelSmall
+                            ?.copyWith(fontSize: 10),
                       ),
                     ],
                   ),
@@ -493,26 +501,38 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               runSpacing: 8,
               children: [
                 ActionChip(
-                  avatar: const Icon(Icons.science_outlined,
-                      size: 16, color: AppColors.primaryTeal),
+                  avatar: const Icon(
+                    Icons.science_outlined,
+                    size: 16,
+                    color: AppColors.primaryTeal,
+                  ),
                   label: const Text(AppStrings.qaAddReading),
                   onPressed: () => context.go('/water'),
                 ),
                 ActionChip(
-                  avatar: const Icon(Icons.water_drop_outlined,
-                      size: 16, color: AppColors.secondaryCyan),
+                  avatar: const Icon(
+                    Icons.water_drop_outlined,
+                    size: 16,
+                    color: AppColors.secondaryCyan,
+                  ),
                   label: const Text(AppStrings.qaLogWaterChange),
                   onPressed: () => _quickLogWaterChange(context, bundle),
                 ),
                 ActionChip(
-                  avatar: const Icon(Icons.camera_alt_outlined,
-                      size: 16, color: AppColors.primaryTeal),
+                  avatar: const Icon(
+                    Icons.camera_alt_outlined,
+                    size: 16,
+                    color: AppColors.primaryTeal,
+                  ),
                   label: const Text(AppStrings.qaScanFish),
                   onPressed: () => context.go('/video'),
                 ),
                 ActionChip(
-                  avatar: const Icon(Icons.event_repeat_rounded,
-                      size: 16, color: AppColors.secondaryCyan),
+                  avatar: const Icon(
+                    Icons.event_repeat_rounded,
+                    size: 16,
+                    color: AppColors.secondaryCyan,
+                  ),
                   label: Text(
                     bundle.missedRemindersCount > 0
                         ? 'Opieka (${bundle.missedRemindersCount} zaległe)'
@@ -521,8 +541,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   onPressed: () => context.go('/water?tab=care'),
                 ),
                 ActionChip(
-                  avatar: const Icon(Icons.checklist_rounded,
-                      size: 16, color: AppColors.warning),
+                  avatar: const Icon(
+                    Icons.checklist_rounded,
+                    size: 16,
+                    color: AppColors.warning,
+                  ),
                   label: Text(
                     '${AppStrings.qaSensorTodo} (${bundle.sensorTodos.where((t) => !t.isCompleted).length})',
                   ),
@@ -582,7 +605,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     if (confirmed != true) return;
     final liters = (bundle.aquarium.volumeLiters * pct / 100).round();
-    await ref.read(appActionsProvider).addContextLog(
+    await ref
+        .read(appActionsProvider)
+        .addContextLog(
           UserContextLog(
             id: 'ctx_${_uuid.v4()}',
             aquariumId: bundle.aquarium.id,
@@ -595,7 +620,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Zapisano podmianę wody ${pct.round()}% ($liters L) w dzienniku.'),
+          content: Text(
+            'Zapisano podmianę wody ${pct.round()}% ($liters L) w dzienniku.',
+          ),
         ),
       );
     }
@@ -613,9 +640,7 @@ class _MiniPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: Theme.of(context)
-            .colorScheme
-            .surfaceContainerHighest
+        color: Theme.of(context).colorScheme.surfaceContainerHighest
             .withValues(alpha: 0.7),
         borderRadius: BorderRadius.circular(8),
       ),
@@ -638,15 +663,21 @@ class _OutageBanner extends ConsumerWidget {
     if (n.contains('temp')) return Icons.thermostat_rounded;
     if (n.contains('ph')) return Icons.science_outlined;
     if (n.contains('tds') || n.contains('ec')) return Icons.bolt_rounded;
-    if (n.contains('kamer') || n.contains('wideo')) return Icons.videocam_outlined;
+    if (n.contains('kamer') || n.contains('wideo')) {
+      return Icons.videocam_outlined;
+    }
     if (n.contains('wyciek')) return Icons.water_damage_outlined;
     return Icons.sensors_rounded;
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final color = score.hasDeviceOutage ? AppColors.critical : AppColors.warning;
-    final pending = score.deviceOutages.where((o) => !o.isAcknowledged).toList();
+    final color = score.hasDeviceOutage
+        ? AppColors.critical
+        : AppColors.warning;
+    final pending = score.deviceOutages
+        .where((o) => !o.isAcknowledged)
+        .toList();
     final text = Theme.of(context).textTheme;
     return GlassCard(
       borderColor: color.withValues(alpha: 0.75),
@@ -656,19 +687,30 @@ class _OutageBanner extends ConsumerWidget {
           Row(
             children: [
               Icon(
-                score.hasDeviceOutage ? Icons.wifi_off_rounded : Icons.info_outline_rounded,
+                score.hasDeviceOutage
+                    ? Icons.wifi_off_rounded
+                    : Icons.info_outline_rounded,
                 size: 20,
                 color: color,
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  score.hasDeviceOutage ? 'Przerwa w monitoringu' : 'Niepełne dane',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: color),
+                  score.hasDeviceOutage
+                      ? 'Przerwa w monitoringu'
+                      : 'Niepełne dane',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                    color: color,
+                  ),
                 ),
               ),
               if (score.deviceOutages.isNotEmpty)
-                StatusBadge(label: '${score.deviceOutages.length} urz.', color: color),
+                StatusBadge(
+                  label: '${score.deviceOutages.length} urz.',
+                  color: color,
+                ),
             ],
           ),
           const SizedBox(height: 4),
@@ -687,13 +729,17 @@ class _OutageBanner extends ConsumerWidget {
                       width: 30,
                       height: 30,
                       decoration: BoxDecoration(
-                        color: (o.isAcknowledged ? AppColors.secondaryCyan : color).withValues(alpha: 0.14),
+                        color:
+                            (o.isAcknowledged ? AppColors.secondaryCyan : color)
+                                .withValues(alpha: 0.14),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         _deviceIcon(o.deviceNamePl),
                         size: 16,
-                        color: o.isAcknowledged ? AppColors.secondaryCyan : color,
+                        color: o.isAcknowledged
+                            ? AppColors.secondaryCyan
+                            : color,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -705,26 +751,45 @@ class _OutageBanner extends ConsumerWidget {
                           o.deviceNamePl,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Icon(Icons.schedule_rounded, size: 12, color: text.labelSmall?.color),
+                    Icon(
+                      Icons.schedule_rounded,
+                      size: 12,
+                      color: text.labelSmall?.color,
+                    ),
                     const SizedBox(width: 3),
-                    Text(formatTimeAgoPl(o.lastReceivedAt).replaceAll(' temu', ''), style: text.labelSmall),
+                    Text(
+                      formatTimeAgoPl(o.lastReceivedAt).replaceAll(' temu', ''),
+                      style: text.labelSmall,
+                    ),
                     const SizedBox(width: 2),
                     if (o.isAcknowledged)
                       const Padding(
                         padding: EdgeInsets.all(8),
-                        child: Icon(Icons.check_circle_rounded, size: 20, color: AppColors.secondaryCyan),
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          size: 20,
+                          color: AppColors.secondaryCyan,
+                        ),
                       )
                     else
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         tooltip: 'Potwierdź przerwę',
-                        onPressed: () => ref.read(appActionsProvider).acknowledgeDeviceOutage(o.deviceId),
-                        icon: const Icon(Icons.check_circle_outline_rounded, size: 20),
+                        onPressed: () => ref
+                            .read(appActionsProvider)
+                            .acknowledgeDeviceOutage(o.deviceId),
+                        icon: const Icon(
+                          Icons.check_circle_outline_rounded,
+                          size: 20,
+                        ),
                       ),
                   ],
                 ),
@@ -735,7 +800,9 @@ class _OutageBanner extends ConsumerWidget {
             children: [
               Expanded(
                 child: FilledButton.tonalIcon(
-                  style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
+                  style: FilledButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
                   onPressed: () => context.go('/water?tab=sensors'),
                   icon: const Icon(Icons.sensors_rounded, size: 16),
                   label: const Text('Urządzenia'),
@@ -744,15 +811,24 @@ class _OutageBanner extends ConsumerWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                  style: OutlinedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
                   onPressed: pending.isEmpty
                       ? () => context.go('/water')
                       : () {
                           for (final o in pending) {
-                            ref.read(appActionsProvider).acknowledgeDeviceOutage(o.deviceId);
+                            ref
+                                .read(appActionsProvider)
+                                .acknowledgeDeviceOutage(o.deviceId);
                           }
                         },
-                  icon: Icon(pending.isEmpty ? Icons.science_outlined : Icons.done_all_rounded, size: 16),
+                  icon: Icon(
+                    pending.isEmpty
+                        ? Icons.science_outlined
+                        : Icons.done_all_rounded,
+                    size: 16,
+                  ),
                   label: Text(pending.isEmpty ? 'Pomiar ręczny' : 'Potwierdź'),
                 ),
               ),
