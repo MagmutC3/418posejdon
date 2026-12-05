@@ -1,0 +1,97 @@
+{
+  "object" : {
+    "artifacts" : [
+
+    ],
+    "dependencies" : [
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "camera_avfoundation-0.11.1",
+          "kind" : "fileSystem",
+          "location" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/camera_avfoundation-0.11.1",
+          "name" : "camera_avfoundation"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/camera_avfoundation-0.11.1"
+        },
+        "subpath" : "camera_avfoundation-0.11.1"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "flutter_local_notifications-23.0.4",
+          "kind" : "fileSystem",
+          "location" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/flutter_local_notifications-23.0.4",
+          "name" : "flutter_local_notifications"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/flutter_local_notifications-23.0.4"
+        },
+        "subpath" : "flutter_local_notifications-23.0.4"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "flutterframework",
+          "kind" : "fileSystem",
+          "location" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/FlutterFramework",
+          "name" : "FlutterFramework"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/FlutterFramework"
+        },
+        "subpath" : "flutterframework"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "image_picker_ios-0.8.13+16",
+          "kind" : "fileSystem",
+          "location" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/image_picker_ios-0.8.13+16",
+          "name" : "image_picker_ios"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/image_picker_ios-0.8.13+16"
+        },
+        "subpath" : "image_picker_ios-0.8.13+16"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "shared_preferences_foundation-2.6.2",
+          "kind" : "fileSystem",
+          "location" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/shared_preferences_foundation-2.6.2",
+          "name" : "shared_preferences_foundation"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/shared_preferences_foundation-2.6.2"
+        },
+        "subpath" : "shared_preferences_foundation-2.6.2"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "video_player_avfoundation-2.12.6",
+          "kind" : "fileSystem",
+          "location" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/video_player_avfoundation-2.12.6",
+          "name" : "video_player_avfoundation"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/seba1288/Desktop/iteam/418posejdon/ios/Flutter/ephemeral/Packages/.packages/video_player_avfoundation-2.12.6"
+        },
+        "subpath" : "video_player_avfoundation-2.12.6"
+      }
+    ],
+    "prebuilts" : [
+
+    ]
+  },
+  "version" : 7
+}

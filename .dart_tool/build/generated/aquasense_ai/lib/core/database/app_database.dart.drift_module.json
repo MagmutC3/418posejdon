@@ -1,0 +1,5836 @@
+{
+  "elements": {
+    "AquariumDao": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "AquariumDao"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 11700,
+        "name": "AquariumDao"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        }
+      ],
+      "type": "dao",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "dart_type": {
+        "elements": [
+          {
+            "lexeme": "AquariumDao",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      },
+      "database": {
+        "elements": [
+          {
+            "lexeme": "AppDatabase",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      }
+    },
+    "aquariums": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "aquariums"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 1766,
+        "name": "Aquariums"
+      },
+      "references": [],
+      "type": "table",
+      "columns": [
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "id",
+          "nameInDart": "id",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 1809,
+            "name": "id"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "name",
+          "nameInDart": "name",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 1842,
+            "name": "name"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "tank_type",
+          "nameInDart": "tankType",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 1877,
+            "name": "tankType"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "TankType",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "TankType",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 0,
+            "json_type": 1,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "volume_liters",
+          "nameInDart": "volumeLiters",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 1930,
+            "name": "volumeLiters"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "length_cm",
+          "nameInDart": "lengthCm",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 1973,
+            "name": "lengthCm"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "width_cm",
+          "nameInDart": "widthCm",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2012,
+            "name": "widthCm"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "height_cm",
+          "nameInDart": "heightCm",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2050,
+            "name": "heightCm"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": false,
+          "nameInSql": "setup_date",
+          "nameInDart": "setupDate",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2093,
+            "name": "setupDate"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "cycling_status",
+          "nameInDart": "cyclingStatus",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2137,
+            "name": "cyclingStatus"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "CyclingStatus",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "CyclingStatus",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 2,
+            "json_type": 3,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "filter_description",
+          "nameInDart": "filterDescription",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2200,
+            "name": "filterDescription"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "int"
+          },
+          "nullable": false,
+          "nameInSql": "heater_wattage",
+          "nameInDart": "heaterWattage",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2247,
+            "name": "heaterWattage"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "bool"
+          },
+          "nullable": false,
+          "nameInSql": "co2_enabled",
+          "nameInDart": "co2Enabled",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2294,
+            "name": "co2Enabled"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "lighting_hours_per_day",
+          "nameInDart": "lightingHoursPerDay",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2338,
+            "name": "lightingHoursPerDay"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "substrate_type",
+          "nameInDart": "substrateType",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2388,
+            "name": "substrateType"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "plant_density",
+          "nameInDart": "plantDensity",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2432,
+            "name": "plantDensity"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "PlantDensity",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "PlantDensity",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 4,
+            "json_type": 5,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "water_source",
+          "nameInDart": "waterSource",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2493,
+            "name": "waterSource"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "WaterSource",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "WaterSource",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 6,
+            "json_type": 7,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "feeding_schedule",
+          "nameInDart": "feedingSchedule",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2552,
+            "name": "feedingSchedule"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "camera_source_mode",
+          "nameInDart": "cameraSourceMode",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2598,
+            "name": "cameraSourceMode"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "CameraSourceMode",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "CameraSourceMode",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 8,
+            "json_type": 9,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "rtsp_url",
+          "nameInDart": "rtspUrl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2667,
+            "name": "rtspUrl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "bool"
+          },
+          "nullable": false,
+          "nameInSql": "is24x7_monitoring_enabled",
+          "nameInDart": "is24x7MonitoringEnabled",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2716,
+            "name": "is24x7MonitoringEnabled"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": false,
+          "nameInSql": "created_at",
+          "nameInDart": "createdAt",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 2777,
+            "name": "createdAt"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        }
+      ],
+      "existing_data_class": {
+        "target_class": {
+          "elements": [
+            {
+              "lexeme": "Aquarium",
+              "import_uri": "package:aquasense_ai/core/domain/entities.dart"
+            }
+          ]
+        },
+        "target_type": 10,
+        "constructor": "new",
+        "is_async_factory": false,
+        "positional": [],
+        "named": {
+          "id": "id",
+          "name": "name",
+          "tankType": "tank_type",
+          "volumeLiters": "volume_liters",
+          "lengthCm": "length_cm",
+          "widthCm": "width_cm",
+          "heightCm": "height_cm",
+          "setupDate": "setup_date",
+          "cyclingStatus": "cycling_status",
+          "filterDescription": "filter_description",
+          "heaterWattage": "heater_wattage",
+          "co2Enabled": "co2_enabled",
+          "lightingHoursPerDay": "lighting_hours_per_day",
+          "substrateType": "substrate_type",
+          "plantDensity": "plant_density",
+          "waterSource": "water_source",
+          "feedingSchedule": "feeding_schedule",
+          "cameraSourceMode": "camera_source_mode",
+          "rtspUrl": "rtsp_url",
+          "is24x7MonitoringEnabled": "is24x7_monitoring_enabled",
+          "createdAt": "created_at"
+        },
+        "getters": {
+          "id": "id",
+          "name": "name",
+          "tank_type": "tankType",
+          "volume_liters": "volumeLiters",
+          "length_cm": "lengthCm",
+          "width_cm": "widthCm",
+          "height_cm": "heightCm",
+          "setup_date": "setupDate",
+          "cycling_status": "cyclingStatus",
+          "filter_description": "filterDescription",
+          "heater_wattage": "heaterWattage",
+          "co2_enabled": "co2Enabled",
+          "lighting_hours_per_day": "lightingHoursPerDay",
+          "substrate_type": "substrateType",
+          "plant_density": "plantDensity",
+          "water_source": "waterSource",
+          "feeding_schedule": "feedingSchedule",
+          "camera_source_mode": "cameraSourceMode",
+          "rtsp_url": "rtspUrl",
+          "is24x7_monitoring_enabled": "is24x7MonitoringEnabled",
+          "created_at": "createdAt"
+        },
+        "generate_insertable": true
+      },
+      "table_constraints": [
+        {
+          "type": "primary_key",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "custom_parent_class": null,
+      "interfaces_for_row_class": [],
+      "fixed_entity_info_name": null,
+      "base_dart_name": "Aquariums",
+      "row_class_name": "Aquarium",
+      "companion_class_name": null,
+      "without_rowid": false,
+      "strict": false,
+      "write_default_constraints": true,
+      "custom_constraints": [],
+      "attached_indices": []
+    },
+    "SpeciesDao": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "SpeciesDao"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 12388,
+        "name": "SpeciesDao"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "fish_species"
+        }
+      ],
+      "type": "dao",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "fish_species"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "dart_type": {
+        "elements": [
+          {
+            "lexeme": "SpeciesDao",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      },
+      "database": {
+        "elements": [
+          {
+            "lexeme": "AppDatabase",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      }
+    },
+    "fish_species": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "fish_species"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 2916,
+        "name": "FishSpeciesTable"
+      },
+      "references": [],
+      "type": "table",
+      "columns": [
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "id",
+          "nameInDart": "id",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3020,
+            "name": "id"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "polish_name",
+          "nameInDart": "polishName",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3053,
+            "name": "polishName"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "scientific_name",
+          "nameInDart": "scientificName",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3094,
+            "name": "scientificName"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "category",
+          "nameInDart": "category",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3139,
+            "name": "category"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "SpeciesCategory",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "SpeciesCategory",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 11,
+            "json_type": 12,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "water_type",
+          "nameInDart": "waterType",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3199,
+            "name": "waterType"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "WaterType",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "WaterType",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 13,
+            "json_type": 14,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "int"
+          },
+          "nullable": false,
+          "nameInSql": "min_tank_liters",
+          "nameInDart": "minTankLiters",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3253,
+            "name": "minTankLiters"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "temp_min_c",
+          "nameInDart": "tempMinC",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3300,
+            "name": "tempMinC"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "temp_max_c",
+          "nameInDart": "tempMaxC",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3339,
+            "name": "tempMaxC"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "ph_min",
+          "nameInDart": "phMin",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3378,
+            "name": "phMin"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "ph_max",
+          "nameInDart": "phMax",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3414,
+            "name": "phMax"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "gh_min",
+          "nameInDart": "ghMin",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3450,
+            "name": "ghMin"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "gh_max",
+          "nameInDart": "ghMax",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3486,
+            "name": "ghMax"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "temperament",
+          "nameInDart": "temperament",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3522,
+            "name": "temperament"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "Temperament",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "Temperament",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 15,
+            "json_type": 16,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "swimming_zone",
+          "nameInDart": "swimmingZone",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3581,
+            "name": "swimmingZone"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "SwimmingZone",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "SwimmingZone",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 17,
+            "json_type": 18,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "int"
+          },
+          "nullable": false,
+          "nameInSql": "min_school_size",
+          "nameInDart": "minSchoolSize",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3641,
+            "name": "minSchoolSize"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "max_length_cm",
+          "nameInDart": "maxLengthCm",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3688,
+            "name": "maxLengthCm"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "bioload_score",
+          "nameInDart": "bioloadScore",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3730,
+            "name": "bioloadScore"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "care_difficulty",
+          "nameInDart": "careDifficulty",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3773,
+            "name": "careDifficulty"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "CareDifficulty",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "CareDifficulty",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 19,
+            "json_type": 20,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "diet",
+          "nameInDart": "diet",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3838,
+            "name": "diet"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "bool"
+          },
+          "nullable": false,
+          "nameInSql": "invertebrate_safe",
+          "nameInDart": "invertebrateSafe",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3873,
+            "name": "invertebrateSafe"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "bool"
+          },
+          "nullable": false,
+          "nameInSql": "plant_safe",
+          "nameInDart": "plantSafe",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3923,
+            "name": "plantSafe"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "compatibility_notes_pl",
+          "nameInDart": "compatibilityNotesPl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 3966,
+            "name": "compatibilityNotesPl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "bool"
+          },
+          "nullable": false,
+          "nameInSql": "fin_nipper",
+          "nameInDart": "finNipper",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4017,
+            "name": "finNipper"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": {
+            "elements": [
+              "const ",
+              {
+                "lexeme": "Constant",
+                "import_uri": "package:drift/src/runtime/query_builder/query_builder.dart"
+              },
+              "(false)"
+            ]
+          },
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "bool"
+          },
+          "nullable": false,
+          "nameInSql": "long_finned",
+          "nameInDart": "longFinned",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4095,
+            "name": "longFinned"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": {
+            "elements": [
+              "const ",
+              {
+                "lexeme": "Constant",
+                "import_uri": "package:drift/src/runtime/query_builder/query_builder.dart"
+              },
+              "(false)"
+            ]
+          },
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "bool"
+          },
+          "nullable": false,
+          "nameInSql": "medication_sensitive",
+          "nameInDart": "medicationSensitive",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4174,
+            "name": "medicationSensitive"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": {
+            "elements": [
+              "const ",
+              {
+                "lexeme": "Constant",
+                "import_uri": "package:drift/src/runtime/query_builder/query_builder.dart"
+              },
+              "(false)"
+            ]
+          },
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        }
+      ],
+      "existing_data_class": {
+        "target_class": {
+          "elements": [
+            {
+              "lexeme": "FishSpecies",
+              "import_uri": "package:aquasense_ai/core/domain/entities.dart"
+            }
+          ]
+        },
+        "target_type": 21,
+        "constructor": "new",
+        "is_async_factory": false,
+        "positional": [],
+        "named": {
+          "id": "id",
+          "polishName": "polish_name",
+          "scientificName": "scientific_name",
+          "category": "category",
+          "waterType": "water_type",
+          "minTankLiters": "min_tank_liters",
+          "tempMinC": "temp_min_c",
+          "tempMaxC": "temp_max_c",
+          "phMin": "ph_min",
+          "phMax": "ph_max",
+          "ghMin": "gh_min",
+          "ghMax": "gh_max",
+          "temperament": "temperament",
+          "swimmingZone": "swimming_zone",
+          "minSchoolSize": "min_school_size",
+          "maxLengthCm": "max_length_cm",
+          "bioloadScore": "bioload_score",
+          "careDifficulty": "care_difficulty",
+          "diet": "diet",
+          "invertebrateSafe": "invertebrate_safe",
+          "plantSafe": "plant_safe",
+          "compatibilityNotesPl": "compatibility_notes_pl",
+          "finNipper": "fin_nipper",
+          "longFinned": "long_finned",
+          "medicationSensitive": "medication_sensitive"
+        },
+        "getters": {
+          "id": "id",
+          "polish_name": "polishName",
+          "scientific_name": "scientificName",
+          "category": "category",
+          "water_type": "waterType",
+          "min_tank_liters": "minTankLiters",
+          "temp_min_c": "tempMinC",
+          "temp_max_c": "tempMaxC",
+          "ph_min": "phMin",
+          "ph_max": "phMax",
+          "gh_min": "ghMin",
+          "gh_max": "ghMax",
+          "temperament": "temperament",
+          "swimming_zone": "swimmingZone",
+          "min_school_size": "minSchoolSize",
+          "max_length_cm": "maxLengthCm",
+          "bioload_score": "bioloadScore",
+          "care_difficulty": "careDifficulty",
+          "diet": "diet",
+          "invertebrate_safe": "invertebrateSafe",
+          "plant_safe": "plantSafe",
+          "compatibility_notes_pl": "compatibilityNotesPl",
+          "fin_nipper": "finNipper",
+          "long_finned": "longFinned",
+          "medication_sensitive": "medicationSensitive"
+        },
+        "generate_insertable": true
+      },
+      "table_constraints": [
+        {
+          "type": "primary_key",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "custom_parent_class": null,
+      "interfaces_for_row_class": [],
+      "fixed_entity_info_name": null,
+      "base_dart_name": "FishSpeciesTable",
+      "row_class_name": "FishSpecies",
+      "companion_class_name": null,
+      "without_rowid": false,
+      "strict": false,
+      "write_default_constraints": true,
+      "custom_constraints": [],
+      "attached_indices": []
+    },
+    "InhabitantDao": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "InhabitantDao"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 12911,
+        "name": "InhabitantDao"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "tank_inhabitants"
+        }
+      ],
+      "type": "dao",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "tank_inhabitants"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "dart_type": {
+        "elements": [
+          {
+            "lexeme": "InhabitantDao",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      },
+      "database": {
+        "elements": [
+          {
+            "lexeme": "AppDatabase",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      }
+    },
+    "tank_inhabitants": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "tank_inhabitants"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 4360,
+        "name": "TankInhabitants"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        }
+      ],
+      "type": "table",
+      "columns": [
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "id",
+          "nameInDart": "id",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4409,
+            "name": "id"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "aquarium_id",
+          "nameInDart": "aquariumId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4442,
+            "name": "aquariumId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [
+            {
+              "type": "foreign_key",
+              "column": {
+                "table": {
+                  "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+                  "name": "aquariums"
+                },
+                "name": "id"
+              },
+              "onUpdate": null,
+              "onDelete": "cascade",
+              "initiallyDeferred": false
+            }
+          ],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "species_id",
+          "nameInDart": "speciesId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4539,
+            "name": "speciesId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "int"
+          },
+          "nullable": false,
+          "nameInSql": "quantity",
+          "nameInDart": "quantity",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4578,
+            "name": "quantity"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": false,
+          "nameInSql": "added_at",
+          "nameInDart": "addedAt",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4624,
+            "name": "addedAt"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "discovery_source",
+          "nameInDart": "discoverySource",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4666,
+            "name": "discoverySource"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "DiscoverySource",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "DiscoverySource",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 22,
+            "json_type": 23,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "detection_confidence",
+          "nameInDart": "detectionConfidence",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4733,
+            "name": "detectionConfidence"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "health_state",
+          "nameInDart": "healthState",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4794,
+            "name": "healthState"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "HealthState",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "HealthState",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 24,
+            "json_type": 25,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "notes",
+          "nameInDart": "notes",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 4853,
+            "name": "notes"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": {
+            "elements": [
+              "const ",
+              {
+                "lexeme": "Constant",
+                "import_uri": "package:drift/src/runtime/query_builder/query_builder.dart"
+              },
+              "('')"
+            ]
+          },
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        }
+      ],
+      "existing_data_class": {
+        "target_class": {
+          "elements": [
+            {
+              "lexeme": "TankInhabitant",
+              "import_uri": "package:aquasense_ai/core/domain/entities.dart"
+            }
+          ]
+        },
+        "target_type": 26,
+        "constructor": "new",
+        "is_async_factory": false,
+        "positional": [],
+        "named": {
+          "id": "id",
+          "aquariumId": "aquarium_id",
+          "speciesId": "species_id",
+          "quantity": "quantity",
+          "addedAt": "added_at",
+          "discoverySource": "discovery_source",
+          "detectionConfidence": "detection_confidence",
+          "healthState": "health_state",
+          "notes": "notes"
+        },
+        "getters": {
+          "id": "id",
+          "aquarium_id": "aquariumId",
+          "species_id": "speciesId",
+          "quantity": "quantity",
+          "added_at": "addedAt",
+          "discovery_source": "discoverySource",
+          "detection_confidence": "detectionConfidence",
+          "health_state": "healthState",
+          "notes": "notes"
+        },
+        "generate_insertable": true
+      },
+      "table_constraints": [
+        {
+          "type": "primary_key",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "custom_parent_class": null,
+      "interfaces_for_row_class": [],
+      "fixed_entity_info_name": null,
+      "base_dart_name": "TankInhabitants",
+      "row_class_name": "TankInhabitant",
+      "companion_class_name": null,
+      "without_rowid": false,
+      "strict": false,
+      "write_default_constraints": true,
+      "custom_constraints": [],
+      "attached_indices": []
+    },
+    "WaterDao": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "WaterDao"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 13632,
+        "name": "WaterDao"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "water_readings"
+        }
+      ],
+      "type": "dao",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "water_readings"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "dart_type": {
+        "elements": [
+          {
+            "lexeme": "WaterDao",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      },
+      "database": {
+        "elements": [
+          {
+            "lexeme": "AppDatabase",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      }
+    },
+    "water_readings": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "water_readings"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 5017,
+        "name": "WaterReadings"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        }
+      ],
+      "type": "table",
+      "columns": [
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "id",
+          "nameInDart": "id",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5064,
+            "name": "id"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "aquarium_id",
+          "nameInDart": "aquariumId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5097,
+            "name": "aquariumId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [
+            {
+              "type": "foreign_key",
+              "column": {
+                "table": {
+                  "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+                  "name": "aquariums"
+                },
+                "name": "id"
+              },
+              "onUpdate": null,
+              "onDelete": "cascade",
+              "initiallyDeferred": false
+            }
+          ],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": false,
+          "nameInSql": "recorded_at",
+          "nameInDart": "recordedAt",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5198,
+            "name": "recordedAt"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "source",
+          "nameInDart": "source",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5243,
+            "name": "source"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "ReadingSource",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "ReadingSource",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 27,
+            "json_type": 28,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "temp_c",
+          "nameInDart": "tempC",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5299,
+            "name": "tempC"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "ph",
+          "nameInDart": "ph",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5346,
+            "name": "ph"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "nh3_mg_l",
+          "nameInDart": "nh3MgL",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5390,
+            "name": "nh3MgL"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "no2_mg_l",
+          "nameInDart": "no2MgL",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5438,
+            "name": "no2MgL"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "no3_mg_l",
+          "nameInDart": "no3MgL",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5486,
+            "name": "no3MgL"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "gh_dgh",
+          "nameInDart": "ghDgh",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5534,
+            "name": "ghDgh"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "kh_dkh",
+          "nameInDart": "khDkh",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5581,
+            "name": "khDkh"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "tds_ppm",
+          "nameInDart": "tdsPpm",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5628,
+            "name": "tdsPpm"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "salinity_ppt",
+          "nameInDart": "salinityPpt",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5676,
+            "name": "salinityPpt"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "dissolved_o2_mg_l",
+          "nameInDart": "dissolvedO2MgL",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5729,
+            "name": "dissolvedO2MgL"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "co2_ppm",
+          "nameInDart": "co2Ppm",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5785,
+            "name": "co2Ppm"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        }
+      ],
+      "existing_data_class": {
+        "target_class": {
+          "elements": [
+            {
+              "lexeme": "WaterReading",
+              "import_uri": "package:aquasense_ai/core/domain/entities.dart"
+            }
+          ]
+        },
+        "target_type": 29,
+        "constructor": "new",
+        "is_async_factory": false,
+        "positional": [],
+        "named": {
+          "id": "id",
+          "aquariumId": "aquarium_id",
+          "recordedAt": "recorded_at",
+          "source": "source",
+          "tempC": "temp_c",
+          "ph": "ph",
+          "nh3MgL": "nh3_mg_l",
+          "no2MgL": "no2_mg_l",
+          "no3MgL": "no3_mg_l",
+          "ghDgh": "gh_dgh",
+          "khDkh": "kh_dkh",
+          "tdsPpm": "tds_ppm",
+          "salinityPpt": "salinity_ppt",
+          "dissolvedO2MgL": "dissolved_o2_mg_l",
+          "co2Ppm": "co2_ppm"
+        },
+        "getters": {
+          "id": "id",
+          "aquarium_id": "aquariumId",
+          "recorded_at": "recordedAt",
+          "source": "source",
+          "temp_c": "tempC",
+          "ph": "ph",
+          "nh3_mg_l": "nh3MgL",
+          "no2_mg_l": "no2MgL",
+          "no3_mg_l": "no3MgL",
+          "gh_dgh": "ghDgh",
+          "kh_dkh": "khDkh",
+          "tds_ppm": "tdsPpm",
+          "salinity_ppt": "salinityPpt",
+          "dissolved_o2_mg_l": "dissolvedO2MgL",
+          "co2_ppm": "co2Ppm"
+        },
+        "generate_insertable": true
+      },
+      "table_constraints": [
+        {
+          "type": "primary_key",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "custom_parent_class": null,
+      "interfaces_for_row_class": [],
+      "fixed_entity_info_name": null,
+      "base_dart_name": "WaterReadings",
+      "row_class_name": "WaterReading",
+      "companion_class_name": null,
+      "without_rowid": false,
+      "strict": false,
+      "write_default_constraints": true,
+      "custom_constraints": [],
+      "attached_indices": []
+    },
+    "VideoEventDao": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "VideoEventDao"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 15077,
+        "name": "VideoEventDao"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "video_event_logs"
+        }
+      ],
+      "type": "dao",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "video_event_logs"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "dart_type": {
+        "elements": [
+          {
+            "lexeme": "VideoEventDao",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      },
+      "database": {
+        "elements": [
+          {
+            "lexeme": "AppDatabase",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      }
+    },
+    "video_event_logs": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "video_event_logs"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 5930,
+        "name": "VideoEventLogs"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        }
+      ],
+      "type": "table",
+      "columns": [
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "id",
+          "nameInDart": "id",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 5978,
+            "name": "id"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "aquarium_id",
+          "nameInDart": "aquariumId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6011,
+            "name": "aquariumId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [
+            {
+              "type": "foreign_key",
+              "column": {
+                "table": {
+                  "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+                  "name": "aquariums"
+                },
+                "name": "id"
+              },
+              "onUpdate": null,
+              "onDelete": "cascade",
+              "initiallyDeferred": false
+            }
+          ],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": false,
+          "nameInSql": "timestamp",
+          "nameInDart": "timestamp",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6112,
+            "name": "timestamp"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "event_type",
+          "nameInDart": "eventType",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6156,
+            "name": "eventType"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "VideoEventType",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "VideoEventType",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 30,
+            "json_type": 31,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "severity",
+          "nameInDart": "severity",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6216,
+            "name": "severity"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "Severity",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "Severity",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 32,
+            "json_type": 33,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "title_pl",
+          "nameInDart": "titlePl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6269,
+            "name": "titlePl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "summary_pl",
+          "nameInDart": "summaryPl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6307,
+            "name": "summaryPl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "confidence",
+          "nameInDart": "confidence",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6347,
+            "name": "confidence"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "snapshot_ref",
+          "nameInDart": "snapshotRef",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6388,
+            "name": "snapshotRef"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "detections_json",
+          "nameInDart": "detectionsJson",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6441,
+            "name": "detectionsJson"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "bool"
+          },
+          "nullable": false,
+          "nameInSql": "is_reviewed",
+          "nameInDart": "isReviewed",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6497,
+            "name": "isReviewed"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "disease_flag",
+          "nameInDart": "diseaseFlag",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6541,
+            "name": "diseaseFlag"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "DiseaseFlag",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "DiseaseFlag",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 34,
+            "json_type": 35,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "disease_status",
+          "nameInDart": "diseaseStatus",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6611,
+            "name": "diseaseStatus"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "DiseaseStatus",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "DiseaseStatus",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 36,
+            "json_type": 37,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "species_id",
+          "nameInDart": "speciesId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6685,
+            "name": "speciesId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        }
+      ],
+      "existing_data_class": {
+        "target_class": {
+          "elements": [
+            {
+              "lexeme": "VideoEventLog",
+              "import_uri": "package:aquasense_ai/core/domain/entities.dart"
+            }
+          ]
+        },
+        "target_type": 38,
+        "constructor": "new",
+        "is_async_factory": false,
+        "positional": [],
+        "named": {
+          "id": "id",
+          "aquariumId": "aquarium_id",
+          "timestamp": "timestamp",
+          "eventType": "event_type",
+          "severity": "severity",
+          "titlePl": "title_pl",
+          "summaryPl": "summary_pl",
+          "confidence": "confidence",
+          "snapshotRef": "snapshot_ref",
+          "detectionsJson": "detections_json",
+          "isReviewed": "is_reviewed",
+          "diseaseFlag": "disease_flag",
+          "diseaseStatus": "disease_status",
+          "speciesId": "species_id"
+        },
+        "getters": {
+          "id": "id",
+          "aquarium_id": "aquariumId",
+          "timestamp": "timestamp",
+          "event_type": "eventType",
+          "severity": "severity",
+          "title_pl": "titlePl",
+          "summary_pl": "summaryPl",
+          "confidence": "confidence",
+          "snapshot_ref": "snapshotRef",
+          "detections_json": "detectionsJson",
+          "is_reviewed": "isReviewed",
+          "disease_flag": "diseaseFlag",
+          "disease_status": "diseaseStatus",
+          "species_id": "speciesId"
+        },
+        "generate_insertable": true
+      },
+      "table_constraints": [
+        {
+          "type": "primary_key",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "custom_parent_class": null,
+      "interfaces_for_row_class": [],
+      "fixed_entity_info_name": null,
+      "base_dart_name": "VideoEventLogs",
+      "row_class_name": "VideoEventLog",
+      "companion_class_name": null,
+      "without_rowid": false,
+      "strict": false,
+      "write_default_constraints": true,
+      "custom_constraints": [],
+      "attached_indices": []
+    },
+    "BehaviorDao": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "BehaviorDao"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 16244,
+        "name": "BehaviorDao"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "behavior_snapshots"
+        }
+      ],
+      "type": "dao",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "behavior_snapshots"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "dart_type": {
+        "elements": [
+          {
+            "lexeme": "BehaviorDao",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      },
+      "database": {
+        "elements": [
+          {
+            "lexeme": "AppDatabase",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      }
+    },
+    "behavior_snapshots": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "behavior_snapshots"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 6836,
+        "name": "BehaviorSnapshots"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        }
+      ],
+      "type": "table",
+      "columns": [
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "id",
+          "nameInDart": "id",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6887,
+            "name": "id"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "aquarium_id",
+          "nameInDart": "aquariumId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 6920,
+            "name": "aquariumId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [
+            {
+              "type": "foreign_key",
+              "column": {
+                "table": {
+                  "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+                  "name": "aquariums"
+                },
+                "name": "id"
+              },
+              "onUpdate": null,
+              "onDelete": "cascade",
+              "initiallyDeferred": false
+            }
+          ],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": false,
+          "nameInSql": "timestamp",
+          "nameInDart": "timestamp",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7021,
+            "name": "timestamp"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "activity_index",
+          "nameInDart": "activityIndex",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7065,
+            "name": "activityIndex"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "baseline_activity_index",
+          "nameInDart": "baselineActivityIndex",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7109,
+            "name": "baselineActivityIndex"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "surface_time_pct",
+          "nameInDart": "surfaceTimePct",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7161,
+            "name": "surfaceTimePct"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "hiding_time_pct",
+          "nameInDart": "hidingTimePct",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7206,
+            "name": "hidingTimePct"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "int"
+          },
+          "nullable": false,
+          "nameInSql": "aggression_events_count",
+          "nameInDart": "aggressionEventsCount",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7249,
+            "name": "aggressionEventsCount"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "int"
+          },
+          "nullable": false,
+          "nameInSql": "flashing_events_count",
+          "nameInDart": "flashingEventsCount",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7303,
+            "name": "flashingEventsCount"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "schooling_cohesion",
+          "nameInDart": "schoolingCohesion",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7356,
+            "name": "schoolingCohesion"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": false,
+          "nameInSql": "anomaly_score",
+          "nameInDart": "anomalyScore",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7404,
+            "name": "anomalyScore"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        }
+      ],
+      "existing_data_class": {
+        "target_class": {
+          "elements": [
+            {
+              "lexeme": "BehaviorSnapshot",
+              "import_uri": "package:aquasense_ai/core/domain/entities.dart"
+            }
+          ]
+        },
+        "target_type": 39,
+        "constructor": "new",
+        "is_async_factory": false,
+        "positional": [],
+        "named": {
+          "id": "id",
+          "aquariumId": "aquarium_id",
+          "timestamp": "timestamp",
+          "activityIndex": "activity_index",
+          "baselineActivityIndex": "baseline_activity_index",
+          "surfaceTimePct": "surface_time_pct",
+          "hidingTimePct": "hiding_time_pct",
+          "aggressionEventsCount": "aggression_events_count",
+          "flashingEventsCount": "flashing_events_count",
+          "schoolingCohesion": "schooling_cohesion",
+          "anomalyScore": "anomaly_score"
+        },
+        "getters": {
+          "id": "id",
+          "aquarium_id": "aquariumId",
+          "timestamp": "timestamp",
+          "activity_index": "activityIndex",
+          "baseline_activity_index": "baselineActivityIndex",
+          "surface_time_pct": "surfaceTimePct",
+          "hiding_time_pct": "hidingTimePct",
+          "aggression_events_count": "aggressionEventsCount",
+          "flashing_events_count": "flashingEventsCount",
+          "schooling_cohesion": "schoolingCohesion",
+          "anomaly_score": "anomalyScore"
+        },
+        "generate_insertable": true
+      },
+      "table_constraints": [
+        {
+          "type": "primary_key",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "custom_parent_class": null,
+      "interfaces_for_row_class": [],
+      "fixed_entity_info_name": null,
+      "base_dart_name": "BehaviorSnapshots",
+      "row_class_name": "BehaviorSnapshot",
+      "companion_class_name": null,
+      "without_rowid": false,
+      "strict": false,
+      "write_default_constraints": true,
+      "custom_constraints": [],
+      "attached_indices": []
+    },
+    "AdvisorDao": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "AdvisorDao"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 17214,
+        "name": "AdvisorDao"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "advisor_recommendations"
+        }
+      ],
+      "type": "dao",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "advisor_recommendations"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "dart_type": {
+        "elements": [
+          {
+            "lexeme": "AdvisorDao",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      },
+      "database": {
+        "elements": [
+          {
+            "lexeme": "AppDatabase",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      }
+    },
+    "advisor_recommendations": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "advisor_recommendations"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 7552,
+        "name": "AdvisorRecommendations"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        }
+      ],
+      "type": "table",
+      "columns": [
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "id",
+          "nameInDart": "id",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7608,
+            "name": "id"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "aquarium_id",
+          "nameInDart": "aquariumId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7641,
+            "name": "aquariumId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [
+            {
+              "type": "foreign_key",
+              "column": {
+                "table": {
+                  "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+                  "name": "aquariums"
+                },
+                "name": "id"
+              },
+              "onUpdate": null,
+              "onDelete": "cascade",
+              "initiallyDeferred": false
+            }
+          ],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": false,
+          "nameInSql": "created_at",
+          "nameInDart": "createdAt",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7742,
+            "name": "createdAt"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "rule_key",
+          "nameInDart": "ruleKey",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7786,
+            "name": "ruleKey"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "title_pl",
+          "nameInDart": "titlePl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7824,
+            "name": "titlePl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "severity",
+          "nameInDart": "severity",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7862,
+            "name": "severity"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "Severity",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "Severity",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 40,
+            "json_type": 41,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "correlated_triggers",
+          "nameInDart": "correlatedTriggers",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7915,
+            "name": "correlatedTriggers"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "StringListConverter",
+                  "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+                },
+                "()"
+              ]
+            },
+            "dart_type": 42,
+            "json_type": null,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": false
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "root_cause_explanation_pl",
+          "nameInDart": "rootCauseExplanationPl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 7997,
+            "name": "rootCauseExplanationPl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "steps",
+          "nameInDart": "steps",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8050,
+            "name": "steps"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "ActionStepListConverter",
+                  "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+                },
+                "()"
+              ]
+            },
+            "dart_type": 43,
+            "json_type": null,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": false
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "safety_warnings_pl",
+          "nameInDart": "safetyWarningsPl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8123,
+            "name": "safetyWarningsPl"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "StringListConverter",
+                  "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+                },
+                "()"
+              ]
+            },
+            "dart_type": 44,
+            "json_type": null,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": false
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "suggested_water_change_pct",
+          "nameInDart": "suggestedWaterChangePct",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8203,
+            "name": "suggestedWaterChangePct"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "suggested_water_change_liters",
+          "nameInDart": "suggestedWaterChangeLiters",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8268,
+            "name": "suggestedWaterChangeLiters"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "follow_up_questions",
+          "nameInDart": "followUpQuestions",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8336,
+            "name": "followUpQuestions"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "ContextQuestionListConverter",
+                  "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+                },
+                "()"
+              ]
+            },
+            "dart_type": 45,
+            "json_type": null,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": false
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "status",
+          "nameInDart": "status",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8426,
+            "name": "status"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "RecommendationStatus",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "RecommendationStatus",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 46,
+            "json_type": 47,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        }
+      ],
+      "existing_data_class": {
+        "target_class": {
+          "elements": [
+            {
+              "lexeme": "AdvisorRecommendation",
+              "import_uri": "package:aquasense_ai/core/domain/entities.dart"
+            }
+          ]
+        },
+        "target_type": 48,
+        "constructor": "new",
+        "is_async_factory": false,
+        "positional": [],
+        "named": {
+          "id": "id",
+          "aquariumId": "aquarium_id",
+          "createdAt": "created_at",
+          "ruleKey": "rule_key",
+          "titlePl": "title_pl",
+          "severity": "severity",
+          "correlatedTriggers": "correlated_triggers",
+          "rootCauseExplanationPl": "root_cause_explanation_pl",
+          "steps": "steps",
+          "safetyWarningsPl": "safety_warnings_pl",
+          "suggestedWaterChangePct": "suggested_water_change_pct",
+          "suggestedWaterChangeLiters": "suggested_water_change_liters",
+          "followUpQuestions": "follow_up_questions",
+          "status": "status"
+        },
+        "getters": {
+          "id": "id",
+          "aquarium_id": "aquariumId",
+          "created_at": "createdAt",
+          "rule_key": "ruleKey",
+          "title_pl": "titlePl",
+          "severity": "severity",
+          "correlated_triggers": "correlatedTriggers",
+          "root_cause_explanation_pl": "rootCauseExplanationPl",
+          "steps": "steps",
+          "safety_warnings_pl": "safetyWarningsPl",
+          "suggested_water_change_pct": "suggestedWaterChangePct",
+          "suggested_water_change_liters": "suggestedWaterChangeLiters",
+          "follow_up_questions": "followUpQuestions",
+          "status": "status"
+        },
+        "generate_insertable": true
+      },
+      "table_constraints": [
+        {
+          "type": "primary_key",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "custom_parent_class": null,
+      "interfaces_for_row_class": [],
+      "fixed_entity_info_name": null,
+      "base_dart_name": "AdvisorRecommendations",
+      "row_class_name": "AdvisorRecommendation",
+      "companion_class_name": null,
+      "without_rowid": false,
+      "strict": false,
+      "write_default_constraints": true,
+      "custom_constraints": [],
+      "attached_indices": []
+    },
+    "SensorDao": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "SensorDao"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 18024,
+        "name": "SensorDao"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "sensor_devices"
+        }
+      ],
+      "type": "dao",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "sensor_devices"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "dart_type": {
+        "elements": [
+          {
+            "lexeme": "SensorDao",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      },
+      "database": {
+        "elements": [
+          {
+            "lexeme": "AppDatabase",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      }
+    },
+    "sensor_devices": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "sensor_devices"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 8585,
+        "name": "SensorDevices"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        }
+      ],
+      "type": "table",
+      "columns": [
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "id",
+          "nameInDart": "id",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8632,
+            "name": "id"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "aquarium_id",
+          "nameInDart": "aquariumId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8665,
+            "name": "aquariumId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [
+            {
+              "type": "foreign_key",
+              "column": {
+                "table": {
+                  "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+                  "name": "aquariums"
+                },
+                "name": "id"
+              },
+              "onUpdate": null,
+              "onDelete": "cascade",
+              "initiallyDeferred": false
+            }
+          ],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "name_pl",
+          "nameInDart": "namePl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8762,
+            "name": "namePl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "sensor_type",
+          "nameInDart": "sensorType",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8799,
+            "name": "sensorType"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "SensorType",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "SensorType",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 49,
+            "json_type": 50,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "connection_mode",
+          "nameInDart": "connectionMode",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8856,
+            "name": "connectionMode"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "ConnectionMode",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "ConnectionMode",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 51,
+            "json_type": 52,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "status",
+          "nameInDart": "status",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8921,
+            "name": "status"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "SensorStatus",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "SensorStatus",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 53,
+            "json_type": 54,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "double"
+          },
+          "nullable": true,
+          "nameInSql": "current_value",
+          "nameInDart": "currentValue",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 8976,
+            "name": "currentValue"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "unit",
+          "nameInDart": "unit",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9030,
+            "name": "unit"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "int"
+          },
+          "nullable": true,
+          "nameInSql": "battery_pct",
+          "nameInDart": "batteryPct",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9064,
+            "name": "batteryPct"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": false,
+          "nameInSql": "last_updated_at",
+          "nameInDart": "lastUpdatedAt",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9123,
+            "name": "lastUpdatedAt"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": true,
+          "nameInSql": "last_calibrated_at",
+          "nameInDart": "lastCalibratedAt",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9175,
+            "name": "lastCalibratedAt"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": true,
+          "nameInSql": "next_calibration_due",
+          "nameInDart": "nextCalibrationDue",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9241,
+            "name": "nextCalibrationDue"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "mqtt_topic_placeholder",
+          "nameInDart": "mqttTopicPlaceholder",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9305,
+            "name": "mqttTopicPlaceholder"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "endpoint_url",
+          "nameInDart": "endpointUrl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9367,
+            "name": "endpointUrl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        }
+      ],
+      "existing_data_class": {
+        "target_class": {
+          "elements": [
+            {
+              "lexeme": "SensorDevice",
+              "import_uri": "package:aquasense_ai/core/domain/entities.dart"
+            }
+          ]
+        },
+        "target_type": 55,
+        "constructor": "new",
+        "is_async_factory": false,
+        "positional": [],
+        "named": {
+          "id": "id",
+          "aquariumId": "aquarium_id",
+          "namePl": "name_pl",
+          "sensorType": "sensor_type",
+          "connectionMode": "connection_mode",
+          "status": "status",
+          "currentValue": "current_value",
+          "unit": "unit",
+          "batteryPct": "battery_pct",
+          "lastUpdatedAt": "last_updated_at",
+          "lastCalibratedAt": "last_calibrated_at",
+          "nextCalibrationDue": "next_calibration_due",
+          "mqttTopicPlaceholder": "mqtt_topic_placeholder",
+          "endpointUrl": "endpoint_url"
+        },
+        "getters": {
+          "id": "id",
+          "aquarium_id": "aquariumId",
+          "name_pl": "namePl",
+          "sensor_type": "sensorType",
+          "connection_mode": "connectionMode",
+          "status": "status",
+          "current_value": "currentValue",
+          "unit": "unit",
+          "battery_pct": "batteryPct",
+          "last_updated_at": "lastUpdatedAt",
+          "last_calibrated_at": "lastCalibratedAt",
+          "next_calibration_due": "nextCalibrationDue",
+          "mqtt_topic_placeholder": "mqttTopicPlaceholder",
+          "endpoint_url": "endpointUrl"
+        },
+        "generate_insertable": true
+      },
+      "table_constraints": [
+        {
+          "type": "primary_key",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "custom_parent_class": null,
+      "interfaces_for_row_class": [],
+      "fixed_entity_info_name": null,
+      "base_dart_name": "SensorDevices",
+      "row_class_name": "SensorDevice",
+      "companion_class_name": null,
+      "without_rowid": false,
+      "strict": false,
+      "write_default_constraints": true,
+      "custom_constraints": [],
+      "attached_indices": []
+    },
+    "SensorTodoDao": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "SensorTodoDao"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 18807,
+        "name": "SensorTodoDao"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "sensor_todo_items"
+        }
+      ],
+      "type": "dao",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "sensor_todo_items"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "dart_type": {
+        "elements": [
+          {
+            "lexeme": "SensorTodoDao",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      },
+      "database": {
+        "elements": [
+          {
+            "lexeme": "AppDatabase",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      }
+    },
+    "sensor_todo_items": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "sensor_todo_items"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 9518,
+        "name": "SensorTodoItems"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        }
+      ],
+      "type": "table",
+      "columns": [
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "id",
+          "nameInDart": "id",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9567,
+            "name": "id"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "aquarium_id",
+          "nameInDart": "aquariumId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9600,
+            "name": "aquariumId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [
+            {
+              "type": "foreign_key",
+              "column": {
+                "table": {
+                  "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+                  "name": "aquariums"
+                },
+                "name": "id"
+              },
+              "onUpdate": null,
+              "onDelete": "cascade",
+              "initiallyDeferred": false
+            }
+          ],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "title_pl",
+          "nameInDart": "titlePl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9697,
+            "name": "titlePl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "description_pl",
+          "nameInDart": "descriptionPl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9735,
+            "name": "descriptionPl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "category",
+          "nameInDart": "category",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9779,
+            "name": "category"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "TodoCategory",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "TodoCategory",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 56,
+            "json_type": 57,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "priority",
+          "nameInDart": "priority",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9836,
+            "name": "priority"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "TodoPriority",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "TodoPriority",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 58,
+            "json_type": 59,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "bool"
+          },
+          "nullable": false,
+          "nameInSql": "is_completed",
+          "nameInDart": "isCompleted",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9893,
+            "name": "isCompleted"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": true,
+          "nameInSql": "due_date",
+          "nameInDart": "dueDate",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9942,
+            "name": "dueDate"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "linked_sensor_id",
+          "nameInDart": "linkedSensorId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 9995,
+            "name": "linkedSensorId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "estimated_cost_pln",
+          "nameInDart": "estimatedCostPln",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10051,
+            "name": "estimatedCostPln"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "diy_esp32_tip_pl",
+          "nameInDart": "diyEsp32TipPl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10109,
+            "name": "diyEsp32TipPl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        }
+      ],
+      "existing_data_class": {
+        "target_class": {
+          "elements": [
+            {
+              "lexeme": "SensorTodoItem",
+              "import_uri": "package:aquasense_ai/core/domain/entities.dart"
+            }
+          ]
+        },
+        "target_type": 60,
+        "constructor": "new",
+        "is_async_factory": false,
+        "positional": [],
+        "named": {
+          "id": "id",
+          "aquariumId": "aquarium_id",
+          "titlePl": "title_pl",
+          "descriptionPl": "description_pl",
+          "category": "category",
+          "priority": "priority",
+          "isCompleted": "is_completed",
+          "dueDate": "due_date",
+          "linkedSensorId": "linked_sensor_id",
+          "estimatedCostPln": "estimated_cost_pln",
+          "diyEsp32TipPl": "diy_esp32_tip_pl"
+        },
+        "getters": {
+          "id": "id",
+          "aquarium_id": "aquariumId",
+          "title_pl": "titlePl",
+          "description_pl": "descriptionPl",
+          "category": "category",
+          "priority": "priority",
+          "is_completed": "isCompleted",
+          "due_date": "dueDate",
+          "linked_sensor_id": "linkedSensorId",
+          "estimated_cost_pln": "estimatedCostPln",
+          "diy_esp32_tip_pl": "diyEsp32TipPl"
+        },
+        "generate_insertable": true
+      },
+      "table_constraints": [
+        {
+          "type": "primary_key",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "custom_parent_class": null,
+      "interfaces_for_row_class": [],
+      "fixed_entity_info_name": null,
+      "base_dart_name": "SensorTodoItems",
+      "row_class_name": "SensorTodoItem",
+      "companion_class_name": null,
+      "without_rowid": false,
+      "strict": false,
+      "write_default_constraints": true,
+      "custom_constraints": [],
+      "attached_indices": []
+    },
+    "ContextDao": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "ContextDao"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 19491,
+        "name": "ContextDao"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "user_context_logs"
+        }
+      ],
+      "type": "dao",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "user_context_logs"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "dart_type": {
+        "elements": [
+          {
+            "lexeme": "ContextDao",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      },
+      "database": {
+        "elements": [
+          {
+            "lexeme": "AppDatabase",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      }
+    },
+    "user_context_logs": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "user_context_logs"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 10262,
+        "name": "UserContextLogs"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        }
+      ],
+      "type": "table",
+      "columns": [
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "id",
+          "nameInDart": "id",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10311,
+            "name": "id"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "aquarium_id",
+          "nameInDart": "aquariumId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10344,
+            "name": "aquariumId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [
+            {
+              "type": "foreign_key",
+              "column": {
+                "table": {
+                  "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+                  "name": "aquariums"
+                },
+                "name": "id"
+              },
+              "onUpdate": null,
+              "onDelete": "cascade",
+              "initiallyDeferred": false
+            }
+          ],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": false,
+          "nameInSql": "timestamp",
+          "nameInDart": "timestamp",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10445,
+            "name": "timestamp"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "category",
+          "nameInDart": "category",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10489,
+            "name": "category"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "ContextCategory",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "ContextCategory",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 61,
+            "json_type": 62,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "title_pl",
+          "nameInDart": "titlePl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10549,
+            "name": "titlePl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "details_pl",
+          "nameInDart": "detailsPl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10587,
+            "name": "detailsPl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "metadata_json",
+          "nameInDart": "metadataJson",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10627,
+            "name": "metadataJson"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        }
+      ],
+      "existing_data_class": {
+        "target_class": {
+          "elements": [
+            {
+              "lexeme": "UserContextLog",
+              "import_uri": "package:aquasense_ai/core/domain/entities.dart"
+            }
+          ]
+        },
+        "target_type": 63,
+        "constructor": "new",
+        "is_async_factory": false,
+        "positional": [],
+        "named": {
+          "id": "id",
+          "aquariumId": "aquarium_id",
+          "timestamp": "timestamp",
+          "category": "category",
+          "titlePl": "title_pl",
+          "detailsPl": "details_pl",
+          "metadataJson": "metadata_json"
+        },
+        "getters": {
+          "id": "id",
+          "aquarium_id": "aquariumId",
+          "timestamp": "timestamp",
+          "category": "category",
+          "title_pl": "titlePl",
+          "details_pl": "detailsPl",
+          "metadata_json": "metadataJson"
+        },
+        "generate_insertable": true
+      },
+      "table_constraints": [
+        {
+          "type": "primary_key",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "custom_parent_class": null,
+      "interfaces_for_row_class": [],
+      "fixed_entity_info_name": null,
+      "base_dart_name": "UserContextLogs",
+      "row_class_name": "UserContextLog",
+      "companion_class_name": null,
+      "without_rowid": false,
+      "strict": false,
+      "write_default_constraints": true,
+      "custom_constraints": [],
+      "attached_indices": []
+    },
+    "AlertDao": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "AlertDao"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 20348,
+        "name": "AlertDao"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "alert_notifications"
+        }
+      ],
+      "type": "dao",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "alert_notifications"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "dart_type": {
+        "elements": [
+          {
+            "lexeme": "AlertDao",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      },
+      "database": {
+        "elements": [
+          {
+            "lexeme": "AppDatabase",
+            "import_uri": "package:aquasense_ai/core/database/app_database.dart"
+          }
+        ]
+      }
+    },
+    "alert_notifications": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "alert_notifications"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 10782,
+        "name": "AlertNotifications"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        }
+      ],
+      "type": "table",
+      "columns": [
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "id",
+          "nameInDart": "id",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10834,
+            "name": "id"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "aquarium_id",
+          "nameInDart": "aquariumId",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10867,
+            "name": "aquariumId"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [
+            {
+              "type": "foreign_key",
+              "column": {
+                "table": {
+                  "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+                  "name": "aquariums"
+                },
+                "name": "id"
+              },
+              "onUpdate": null,
+              "onDelete": "cascade",
+              "initiallyDeferred": false
+            }
+          ],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": false,
+          "nameInSql": "created_at",
+          "nameInDart": "createdAt",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 10968,
+            "name": "createdAt"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "tier",
+          "nameInDart": "tier",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 11012,
+            "name": "tier"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "Severity",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "Severity",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 64,
+            "json_type": 65,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "source_module",
+          "nameInDart": "sourceModule",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 11061,
+            "name": "sourceModule"
+          },
+          "typeConverter": {
+            "expression": {
+              "elements": [
+                "const ",
+                {
+                  "lexeme": "EnumNameConverter",
+                  "import_uri": "package:drift/drift.dart"
+                },
+                "<",
+                {
+                  "lexeme": "AlertSource",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ">(",
+                {
+                  "lexeme": "AlertSource",
+                  "import_uri": "package:aquasense_ai/core/domain/enums.dart"
+                },
+                ".values)"
+              ]
+            },
+            "dart_type": 66,
+            "json_type": 67,
+            "sql_type": {
+              "builtin": "string"
+            },
+            "dart_type_is_nullable": false,
+            "sql_type_is_nullable": false,
+            "json_type_is_nullable": false,
+            "is_drift_enum_converter": true
+          },
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "title_pl",
+          "nameInDart": "titlePl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 11121,
+            "name": "titlePl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": false,
+          "nameInSql": "message_pl",
+          "nameInDart": "messagePl",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 11159,
+            "name": "messagePl"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "deep_link_route",
+          "nameInDart": "deepLinkRoute",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 11199,
+            "name": "deepLinkRoute"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "bool"
+          },
+          "nullable": false,
+          "nameInSql": "is_read",
+          "nameInDart": "isRead",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 11254,
+            "name": "isRead"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "bool"
+          },
+          "nullable": false,
+          "nameInSql": "is_acknowledged",
+          "nameInDart": "isAcknowledged",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 11294,
+            "name": "isAcknowledged"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "dateTime"
+          },
+          "nullable": true,
+          "nameInSql": "snoozed_until",
+          "nameInDart": "snoozedUntil",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 11346,
+            "name": "snoozedUntil"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        },
+        {
+          "sqlType": {
+            "builtin": "string"
+          },
+          "nullable": true,
+          "nameInSql": "dedup_key",
+          "nameInDart": "dedupKey",
+          "declaration": {
+            "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+            "offset": 11404,
+            "name": "dedupKey"
+          },
+          "typeConverter": null,
+          "clientDefaultCode": null,
+          "defaultArgument": null,
+          "overriddenJsonName": null,
+          "referenceName": null,
+          "documentationComment": null,
+          "constraints": [],
+          "customConstraints": null
+        }
+      ],
+      "existing_data_class": {
+        "target_class": {
+          "elements": [
+            {
+              "lexeme": "AlertNotification",
+              "import_uri": "package:aquasense_ai/core/domain/entities.dart"
+            }
+          ]
+        },
+        "target_type": 68,
+        "constructor": "new",
+        "is_async_factory": false,
+        "positional": [],
+        "named": {
+          "id": "id",
+          "aquariumId": "aquarium_id",
+          "createdAt": "created_at",
+          "tier": "tier",
+          "sourceModule": "source_module",
+          "titlePl": "title_pl",
+          "messagePl": "message_pl",
+          "deepLinkRoute": "deep_link_route",
+          "isRead": "is_read",
+          "isAcknowledged": "is_acknowledged",
+          "snoozedUntil": "snoozed_until",
+          "dedupKey": "dedup_key"
+        },
+        "getters": {
+          "id": "id",
+          "aquarium_id": "aquariumId",
+          "created_at": "createdAt",
+          "tier": "tier",
+          "source_module": "sourceModule",
+          "title_pl": "titlePl",
+          "message_pl": "messagePl",
+          "deep_link_route": "deepLinkRoute",
+          "is_read": "isRead",
+          "is_acknowledged": "isAcknowledged",
+          "snoozed_until": "snoozedUntil",
+          "dedup_key": "dedupKey"
+        },
+        "generate_insertable": true
+      },
+      "table_constraints": [
+        {
+          "type": "primary_key",
+          "columns": [
+            "id"
+          ]
+        }
+      ],
+      "custom_parent_class": null,
+      "interfaces_for_row_class": [],
+      "fixed_entity_info_name": null,
+      "base_dart_name": "AlertNotifications",
+      "row_class_name": "AlertNotification",
+      "companion_class_name": null,
+      "without_rowid": false,
+      "strict": false,
+      "write_default_constraints": true,
+      "custom_constraints": [],
+      "attached_indices": []
+    },
+    "AppDatabase": {
+      "id": {
+        "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "name": "AppDatabase"
+      },
+      "declaration": {
+        "source_uri": "package:aquasense_ai/core/database/app_database.dart",
+        "offset": 21782,
+        "name": "AppDatabase"
+      },
+      "references": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "fish_species"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "tank_inhabitants"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "water_readings"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "video_event_logs"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "behavior_snapshots"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "advisor_recommendations"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "sensor_devices"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "sensor_todo_items"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "user_context_logs"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "alert_notifications"
+        }
+      ],
+      "type": "database",
+      "tables": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "aquariums"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "fish_species"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "tank_inhabitants"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "water_readings"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "video_event_logs"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "behavior_snapshots"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "advisor_recommendations"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "sensor_devices"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "sensor_todo_items"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "user_context_logs"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "alert_notifications"
+        }
+      ],
+      "views": [],
+      "includes": [],
+      "queries": [],
+      "schema_version": 1,
+      "daos": [
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "AquariumDao"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "SpeciesDao"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "InhabitantDao"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "WaterDao"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "VideoEventDao"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "BehaviorDao"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "AdvisorDao"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "SensorDao"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "SensorTodoDao"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "ContextDao"
+        },
+        {
+          "library_uri": "package:aquasense_ai/core/database/app_database.dart",
+          "name": "AlertDao"
+        }
+      ],
+      "has_constructor_arg": true
+    }
+  },
+  "imports": [
+    "package:drift/drift.dart",
+    "package:aquasense_ai/core/domain/entities.dart",
+    "package:aquasense_ai/core/domain/enums.dart"
+  ]
+}

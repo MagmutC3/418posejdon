@@ -1,0 +1,6 @@
+{
+  "elements": {},
+  "imports": [
+    "package:aquasense_ai/core/domain/enums.dart"
+  ]
+}

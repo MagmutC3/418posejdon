@@ -1,0 +1,55 @@
+Running `(cd /Users/seba1288/.pub-cache/hosted/pub.dev/objective_c-9.6.4/; TMPDIR=/var/folders/89/6rr92zhj2c7520dbhvqxdffm0000gn/T/ PATH=/Applications/Xcode.app/Contents/SharedFrameworks/SwiftBuild.framework/Versions/A/PlugIns/SWBBuildService.bundle/Contents/PlugIns/SWBUniversalPlatformPlugin.bundle/Contents/Frameworks/SWBUniversalPlatform.framework/Resources:/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin:/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/local/bin:/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/libexec:/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/usr/bin:/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/usr/local/bin:/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/bin:/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/local/bin:/Applications/Xcode.app/Contents/Developer/usr/bin:/Applications/Xcode.app/Contents/Developer/usr/local/bin:/Users/seba1288/development/flutter/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/Library/Frameworks/Python.framework/Versions/3.12/bin:/usr/local/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/Library/Apple/usr/bin:/Applications/VMware Fusion.app/Contents/Public:/usr/local/share/dotnet:/Library/Frameworks/Mono.framework/Versions/Current/Commands:/opt/anaconda3/bin:/opt/anaconda3/condabin HOME=/Users/seba1288 /Users/seba1288/development/flutter/bin/cache/dart-sdk/bin/dart --packages=/Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/package_config.json /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/objective_c/6e20107924/hook.dill --config=/Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/objective_c/6e20107924/input.json )`.
+INFO: 2026-12-05 02:38:19.579269: Using compiler /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang from BuildInput.cCompiler.cc.
+
+INFO: 2026-12-05 02:38:19.583362: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios-simulator -mios-version-min=15 -c /Users/seba1288/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/include/dart_api_dl.c -fpic -gline-tables-only -I src -o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/include/dart_api_dl.c.o
+
+INFO: 2026-12-05 02:38:19.584513: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios-simulator -mios-version-min=15 -c /Users/seba1288/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c.c -fpic -gline-tables-only -I src -o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/objective_c.c.o
+
+INFO: 2026-12-05 02:38:19.584678: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios-simulator -mios-version-min=15 -x objective-c -fobjc-arc -c /Users/seba1288/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/input_stream_adapter.m -fpic -gline-tables-only -I src -o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/input_stream_adapter.m.o
+
+INFO: 2026-12-05 02:38:19.584818: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios-simulator -mios-version-min=15 -x objective-c -fobjc-arc -c /Users/seba1288/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c.m -fpic -gline-tables-only -I src -o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/objective_c.m.o
+
+INFO: 2026-12-05 02:38:19.585109: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios-simulator -mios-version-min=15 -x objective-c -fobjc-arc -c /Users/seba1288/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/ns_number.m -fpic -gline-tables-only -I src -o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/ns_number.m.o
+
+INFO: 2026-12-05 02:38:19.585275: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios-simulator -mios-version-min=15 -x objective-c -fobjc-arc -c /Users/seba1288/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/protocol.m -fpic -gline-tables-only -I src -o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/protocol.m.o
+INFO: 2026-12-05 02:38:19.585400: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios-simulator -mios-version-min=15 -x objective-c -fobjc-arc -c /Users/seba1288/.pub-cache/hosted/pub.dev/objective_c-9.6.4/src/objective_c_bindings_generated.m -fpic -gline-tables-only -I src -o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/objective_c_bindings_generated.m.o
+
+INFO: 2026-12-05 02:38:19.650838: 
+INFO: 2026-12-05 02:38:19.650959: 
+INFO: 2026-12-05 02:38:19.651022: Generated /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/include/dart_api_dl.c.o
+
+INFO: 2026-12-05 02:38:19.652931: 
+INFO: 2026-12-05 02:38:19.652966: 
+INFO: 2026-12-05 02:38:19.652977: Generated /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/observer.m.o
+
+INFO: 2026-12-05 02:38:19.656868: 
+INFO: 2026-12-05 02:38:19.656900: 
+INFO: 2026-12-05 02:38:19.656911: Generated /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/protocol.m.o
+
+INFO: 2026-12-05 02:38:19.663647: 
+INFO: 2026-12-05 02:38:19.663686: 
+INFO: 2026-12-05 02:38:19.663697: Generated /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/objective_c.c.o
+
+INFO: 2026-12-05 02:38:19.748695: 
+INFO: 2026-12-05 02:38:19.748832: 
+INFO: 2026-12-05 02:38:19.748870: Generated /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/ns_number.m.o
+
+INFO: 2026-12-05 02:38:19.753291: 
+INFO: 2026-12-05 02:38:19.753334: 
+INFO: 2026-12-05 02:38:19.753358: Generated /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/objective_c.m.o
+
+INFO: 2026-12-05 02:38:19.755107: 
+INFO: 2026-12-05 02:38:19.755143: 
+INFO: 2026-12-05 02:38:19.755153: Generated /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/input_stream_adapter.m.o
+
+INFO: 2026-12-05 02:38:19.788067: 
+INFO: 2026-12-05 02:38:19.788104: 
+INFO: 2026-12-05 02:38:19.788114: Generated /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/objective_c_bindings_generated.m.o
+
+INFO: 2026-12-05 02:38:19.788403: Running: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -shared -Wl,-encryptable -undefined dynamic_lookup -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.2.sdk -target arm64-apple-ios-simulator -mios-version-min=15 -framework Foundation /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/include/dart_api_dl.c.o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/objective_c.c.o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/input_stream_adapter.m.o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/objective_c.m.o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/observer.m.o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/ns_number.m.o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/protocol.m.o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/obj/src/objective_c_bindings_generated.m.o -o /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/objective_c.dylib
+
+INFO: 2026-12-05 02:38:19.881399: 
+INFO: 2026-12-05 02:38:19.881437: ld: warning: -undefined dynamic_lookup is deprecated on iOS-simulator
+
+INFO: 2026-12-05 02:38:19.881451: Generated /Users/seba1288/Desktop/iteam/418posejdon/.dart_tool/hooks_runner/shared/objective_c/build/6e20107924/objective_c.dylib
+
