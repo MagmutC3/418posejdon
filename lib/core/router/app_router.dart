@@ -104,265 +104,67 @@ class _AquaSenseShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unreadCount = ref.watch(unreadNotificationsCountProvider);
-    final activeTank = ref.watch(activeAquariumProvider);
 
-    return PosejdonBackdrop(
-      tankType: activeTank?.tankType,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          titleSpacing: 14,
-          title: Row(
-            children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [AppColors.oceanBlue, AppColors.primaryTeal],
-                  ),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.oceanBlue.withValues(alpha: 0.30),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.waves_rounded,
-                  color: Colors.white,
-                  size: 18,
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Flexible(child: TankSwitcherPill()),
-            ],
+    return Scaffold(
+      appBar: AppBar(
+        titleSpacing: 12,
+        title: const TankSwitcherPill(),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.demoTitle,
+            icon: const Icon(Icons.science_outlined,
+                color: AppColors.secondaryCyan),
+            onPressed: () => context.push('/demo'),
           ),
-          actions: [
-            _CircleHeaderButton(
-              tooltip: AppStrings.demoTitle,
-              onTap: () => context.push('/demo'),
-              child: const Icon(
-                Icons.science_outlined,
-                size: 19,
-                color: AppColors.oceanBlue,
-              ),
+          IconButton(
+            tooltip: 'Powiadomienia',
+            onPressed: () => context.push('/notifications'),
+            icon: Badge(
+              isLabelVisible: unreadCount > 0,
+              label: Text('$unreadCount'),
+              backgroundColor: AppColors.critical,
+              child: const Icon(Icons.notifications_outlined),
             ),
-            const SizedBox(width: 8),
-            _CircleHeaderButton(
-              tooltip: 'Powiadomienia',
-              onTap: () => context.push('/notifications'),
-              child: Badge(
-                isLabelVisible: unreadCount > 0,
-                label: Text('$unreadCount'),
-                backgroundColor: AppColors.critical,
-                child: const Icon(Icons.notifications_none_rounded, size: 20),
-              ),
-            ),
-            const SizedBox(width: 14),
-          ],
-        ),
-        body: navigationShell,
-        bottomNavigationBar: _FloatingPillNavBar(
-          currentIndex: navigationShell.currentIndex,
-          onSelect: (idx) {
-            navigationShell.goBranch(
-              idx,
-              initialLocation: idx == navigationShell.currentIndex,
-            );
-          },
-        ),
+          ),
+          const SizedBox(width: 4),
+        ],
       ),
-    );
-  }
-}
-
-class _CircleHeaderButton extends StatelessWidget {
-  const _CircleHeaderButton({
-    required this.tooltip,
-    required this.onTap,
-    required this.child,
-  });
-
-  final String tooltip;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: isDark
-            ? AppColors.darkSurface.withValues(alpha: 0.88)
-            : Colors.white.withValues(alpha: 0.92),
-        shape: CircleBorder(
-          side: BorderSide(
-            color: isDark
-                ? AppColors.darkBorder
-                : Colors.white.withValues(alpha: 0.95),
+      body: navigationShell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: navigationShell.currentIndex,
+        onDestinationSelected: (idx) {
+          navigationShell.goBranch(
+            idx,
+            initialLocation: idx == navigationShell.currentIndex,
+          );
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard_rounded),
+            label: AppStrings.tabDashboard,
           ),
-        ),
-        elevation: isDark ? 0 : 2,
-        shadowColor: AppColors.lightShadow,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            width: 38,
-            height: 38,
-            child: Center(child: child),
+          NavigationDestination(
+            icon: Icon(Icons.videocam_outlined),
+            selectedIcon: Icon(Icons.videocam_rounded),
+            label: AppStrings.tabVideo,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FloatingPillNavBar extends StatelessWidget {
-  const _FloatingPillNavBar({
-    required this.currentIndex,
-    required this.onSelect,
-  });
-
-  final int currentIndex;
-  final ValueChanged<int> onSelect;
-
-  static const _items = [
-    (
-      icon: Icons.home_outlined,
-      activeIcon: Icons.home_rounded,
-      label: AppStrings.tabDashboard,
-    ),
-    (
-      icon: Icons.videocam_outlined,
-      activeIcon: Icons.videocam_rounded,
-      label: AppStrings.tabVideo,
-    ),
-    (
-      icon: Icons.water_drop_outlined,
-      activeIcon: Icons.water_drop_rounded,
-      label: AppStrings.tabWaterSensors,
-    ),
-    (
-      icon: Icons.auto_awesome_outlined,
-      activeIcon: Icons.auto_awesome_rounded,
-      label: AppStrings.tabStockingAdvisor,
-    ),
-    (
-      icon: Icons.set_meal_outlined,
-      activeIcon: Icons.set_meal_rounded,
-      label: AppStrings.tabAquariums,
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          decoration: BoxDecoration(
-            color: isDark
-                ? AppColors.darkSurface.withValues(alpha: 0.96)
-                : Colors.white.withValues(alpha: 0.97),
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: isDark
-                  ? AppColors.darkBorder
-                  : AppColors.lightBorder.withValues(alpha: 0.9),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: isDark ? AppColors.darkShadow : AppColors.lightShadow,
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-                spreadRadius: -4,
-              ),
-            ],
+          NavigationDestination(
+            icon: Icon(Icons.water_drop_outlined),
+            selectedIcon: Icon(Icons.water_drop_rounded),
+            label: AppStrings.tabWaterSensors,
           ),
-          child: Row(
-            children: List.generate(_items.length, (idx) {
-              final item = _items[idx];
-              final selected = idx == currentIndex;
-              return Expanded(
-                flex: selected ? 13 : 10,
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(24),
-                    onTap: () => onSelect(idx),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 240),
-                      curve: Curves.easeOutCubic,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? AppColors.oceanBlue
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: selected
-                            ? [
-                                BoxShadow(
-                                  color: AppColors.oceanBlue
-                                      .withValues(alpha: 0.34),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ]
-                            : null,
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            selected ? item.activeIcon : item.icon,
-                            size: 20,
-                            color: selected
-                                ? Colors.white
-                                : (isDark
-                                    ? AppColors.darkTextSecondary
-                                    : AppColors.lightTextSecondary),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 9.5,
-                              fontWeight: selected
-                                  ? FontWeight.w800
-                                  : FontWeight.w600,
-                              color: selected
-                                  ? Colors.white
-                                  : (isDark
-                                      ? AppColors.darkTextSecondary
-                                      : AppColors.lightTextSecondary),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            }),
+          NavigationDestination(
+            icon: Icon(Icons.auto_awesome_outlined),
+            selectedIcon: Icon(Icons.auto_awesome_rounded),
+            label: AppStrings.tabStockingAdvisor,
           ),
-        ),
+          NavigationDestination(
+            icon: Icon(Icons.set_meal_outlined),
+            selectedIcon: Icon(Icons.set_meal_rounded),
+            label: AppStrings.tabAquariums,
+          ),
+        ],
       ),
     );
   }

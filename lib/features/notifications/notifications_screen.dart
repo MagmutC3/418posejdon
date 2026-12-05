@@ -30,29 +30,26 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final prefs = ref.watch(notificationPrefsProvider);
     final tankById = {for (final t in tanks) t.id: t};
 
-    return PosejdonBackdrop(
-      tankType: activeTank?.tankType,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: const Text('Centrum powiadomień'),
-          actions: [
-            IconButton(
-              tooltip: 'Wyślij testowe powiadomienie',
-              icon: const Icon(Icons.notifications_active_outlined),
-              onPressed: () async {
-                await ref.read(appActionsProvider).sendTestNotification();
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Wysłano testowe powiadomienie lokalne.'),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-        body: ListView(
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Centrum powiadomień'),
+        actions: [
+          IconButton(
+            tooltip: 'Wyślij testowe powiadomienie',
+            icon: const Icon(Icons.notifications_active_outlined),
+            onPressed: () async {
+              await ref.read(appActionsProvider).sendTestNotification();
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Wysłano testowe powiadomienie lokalne.'),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+      body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           // Preferences & Quiet Hours Card
@@ -373,7 +370,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             },
           ),
         ],
-      ),
       ),
     );
   }
