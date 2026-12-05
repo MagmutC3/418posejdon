@@ -303,6 +303,29 @@ final activeAquariumProvider = Provider<Aquarium?>((ref) {
   return tanks.first;
 });
 
+class AcknowledgedOutageNotifier extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const <String>{};
+
+  void acknowledge(String deviceId) {
+    state = {...state, deviceId};
+  }
+
+  void clear(String deviceId) {
+    final next = Set<String>.from(state)..remove(deviceId);
+    state = next;
+  }
+
+  void clearAll() {
+    state = const <String>{};
+  }
+}
+
+final acknowledgedOutageDevicesProvider =
+    NotifierProvider<AcknowledgedOutageNotifier, Set<String>>(
+  AcknowledgedOutageNotifier.new,
+);
+
 /// Scoped snapshot bundle for any aquariumId (used both by active tank screens & All-Tanks Overview).
 class TankBundle {
   const TankBundle({
@@ -311,11 +334,13 @@ class TankBundle {
     required this.waterReadings,
     required this.sensors,
     required this.sensorTodos,
+    required this.careReminders,
     required this.behaviors,
     required this.videoEvents,
     required this.contextLogs,
     required this.recommendations,
     required this.thresholds,
+    required this.waterContextReport,
     required this.healthScore,
     required this.stockingReport,
   });
@@ -325,11 +350,13 @@ class TankBundle {
   final List<WaterReading> waterReadings;
   final List<SensorDevice> sensors;
   final List<SensorTodoItem> sensorTodos;
+  final List<CareReminder> careReminders;
   final List<BehaviorSnapshot> behaviors;
   final List<VideoEventLog> videoEvents;
   final List<UserContextLog> contextLogs;
   final List<AdvisorRecommendation> recommendations;
   final DynamicWaterThresholds thresholds;
+  final WaterReadingContextReport waterContextReport;
   final TankHealthScore healthScore;
   final StockingReport stockingReport;
 
@@ -346,13 +373,17 @@ class TankBundle {
   int get openRecommendationsCount => recommendations
       .where((r) => r.status != RecommendationStatus.resolved)
       .length;
+
+  int get missedRemindersCount =>
+      careReminders.where((r) => r.isMissed).length;
 }
 
 final tankBundleProvider =
     FutureProvider.family<TankBundle?, String>((ref, aquariumId) async {
-  await ref.watch(appBootstrapProvider.future);
   ref.watch(dataRevisionProvider);
+  final acknowledgedOutages = ref.watch(acknowledgedOutageDevicesProvider);
   final db = ref.watch(databaseProvider);
+  await ref.watch(appBootstrapProvider.future);
   final tanks = await db.getAllAquariums();
   Aquarium? tank;
   for (final t in tanks) {
@@ -371,6 +402,7 @@ final tankBundleProvider =
     db.getWaterReadings(aquariumId),
     db.getSensors(aquariumId),
     db.getSensorTodos(aquariumId),
+    db.getCareReminders(aquariumId),
     db.getBehaviorSnapshots(aquariumId),
     db.getVideoEvents(aquariumId),
     db.getContextLogs(aquariumId),
@@ -381,15 +413,23 @@ final tankBundleProvider =
   final waterReadings = results[1] as List<WaterReading>;
   final sensors = results[2] as List<SensorDevice>;
   final sensorTodos = results[3] as List<SensorTodoItem>;
-  final behaviors = results[4] as List<BehaviorSnapshot>;
-  final videoEvents = results[5] as List<VideoEventLog>;
-  final contextLogs = results[6] as List<UserContextLog>;
-  final recommendations = results[7] as List<AdvisorRecommendation>;
+  final careReminders = results[4] as List<CareReminder>;
+  final behaviors = results[5] as List<BehaviorSnapshot>;
+  final videoEvents = results[6] as List<VideoEventLog>;
+  final contextLogs = results[7] as List<UserContextLog>;
+  final recommendations = results[8] as List<AdvisorRecommendation>;
 
   final thresholds = WaterSafetyAnalyzer.calculateDynamicThresholds(
     aquarium: tank,
     inhabitants: inhabitants,
     speciesById: speciesById,
+  );
+
+  final waterContextReport = WaterSafetyAnalyzer.analyzeFreshnessAndContext(
+    aquarium: tank,
+    readings: waterReadings,
+    inhabitants: inhabitants,
+    contextLogs: contextLogs,
   );
 
   final latestWater = waterReadings.isEmpty ? null : waterReadings.last;
@@ -406,6 +446,7 @@ final tankBundleProvider =
     latestBehavior: latestBehavior,
     recentVideoEvents: videoEvents,
     sensors: sensors,
+    acknowledgedDeviceIds: acknowledgedOutages,
   );
 
   final stockingReport = StockingCalculator.evaluate(
@@ -421,11 +462,13 @@ final tankBundleProvider =
     waterReadings: waterReadings,
     sensors: sensors,
     sensorTodos: sensorTodos,
+    careReminders: careReminders,
     behaviors: behaviors,
     videoEvents: videoEvents,
     contextLogs: contextLogs,
     recommendations: recommendations,
     thresholds: thresholds,
+    waterContextReport: waterContextReport,
     healthScore: healthScore,
     stockingReport: stockingReport,
   );
@@ -1202,6 +1245,97 @@ class AppActionsController {
     _refresh();
   }
 
+  Future<void> toggleCloserMonitoring(Aquarium tank) async {
+    await _db.upsertAquarium(
+      tank.copyWith(closerMonitoringEnabled: !tank.closerMonitoringEnabled),
+    );
+    _refresh();
+  }
+
+  Future<void> updateWaterReading(WaterReading reading) async {
+    await _db.insertWaterReading(reading);
+    _refresh();
+  }
+
+  Future<void> deleteWaterReading(String id) async {
+    await _db.deleteWaterReading(id);
+    _refresh();
+  }
+
+  // ---- Story 4: Recurring Care Reminders ----
+
+  Future<void> upsertCareReminder(CareReminder reminder) async {
+    await _db.upsertCareReminder(reminder);
+    _refresh();
+  }
+
+  Future<void> completeCareReminder(CareReminder reminder) async {
+    final now = DateTime.now();
+    await _db.upsertCareReminder(
+      reminder.copyWith(
+        lastCompletedAt: now,
+        nextDueAt: now.add(Duration(days: reminder.intervalDays)),
+        clearSnooze: true,
+      ),
+    );
+    await _db.insertContextLog(
+      UserContextLog(
+        id: 'ctx_${_uuid.v4()}',
+        aquariumId: reminder.aquariumId,
+        timestamp: now,
+        category: reminder.category == CareReminderCategory.waterChange
+            ? ContextCategory.waterChange
+            : (reminder.category == CareReminderCategory.filterMaintenance
+                ? ContextCategory.equipmentChange
+                : ContextCategory.manualObservation),
+        titlePl: 'Wykonano zadanie z harmonogramu: ${reminder.titlePl}',
+        detailsPl:
+            'Następny termin przesunięto automatycznie o ${reminder.intervalDays} dni.',
+      ),
+    );
+    _refresh();
+  }
+
+  Future<void> snoozeCareReminder(
+    CareReminder reminder,
+    Duration duration,
+  ) async {
+    final target = DateTime.now().add(duration);
+    await _db.upsertCareReminder(reminder.copyWith(snoozedUntil: target));
+    _refresh();
+  }
+
+  Future<void> deleteCareReminder(String id) async {
+    await _db.deleteCareReminder(id);
+    _refresh();
+  }
+
+  // ---- Story 6: Device Outage Acknowledge & Resume ----
+
+  void acknowledgeDeviceOutage(String deviceId) {
+    _ref.read(acknowledgedOutageDevicesProvider.notifier).acknowledge(deviceId);
+    _refresh();
+  }
+
+  Future<void> reconnectSensor(SensorDevice sensor) async {
+    final now = DateTime.now();
+    await _db.upsertSensor(
+      sensor.copyWith(status: SensorStatus.online, lastUpdatedAt: now),
+    );
+    _ref.read(acknowledgedOutageDevicesProvider.notifier).clear(sensor.id);
+    await _db.insertContextLog(
+      UserContextLog(
+        id: 'ctx_${_uuid.v4()}',
+        aquariumId: sensor.aquariumId,
+        timestamp: now,
+        category: ContextCategory.equipmentChange,
+        titlePl: 'Przywrócono łączność: ${sensor.namePl}',
+        detailsPl: 'Urządzenie ponownie przesyła bieżące odczyty.',
+      ),
+    );
+    _refresh();
+  }
+
   // ---- Notifications ----
 
   Future<void> markNotificationRead(AlertNotification alert) async {
@@ -1213,6 +1347,11 @@ class AppActionsController {
     await _db.upsertNotification(
       alert.copyWith(isRead: true, isAcknowledged: true),
     );
+    _refresh();
+  }
+
+  Future<void> dismissNotification(AlertNotification alert) async {
+    await _db.deleteNotification(alert.id);
     _refresh();
   }
 
@@ -1352,16 +1491,17 @@ class AppActionsController {
         createdAt: now,
         tier: AlertTier.critical,
         sourceModule: AlertSourceModule.videoDisease,
-        titlePl: 'ALARM WIDEO: Ospa rybia (Ich • 89%) — ${bundle.aquarium.name}',
+        titlePl:
+            'Możliwy problem zdrowotny (wstępnie 89%): Ospa rybia (Ich) — ${bundle.aquarium.name}',
         messagePl:
-            'Wykryto objawy ospy u gatunku $speciesName. Plan leczenia uwzględnia bezpieczeństwo bezkręgowców.',
+            'Zaobserwowano białe punkty u $speciesName (obserwacja z kamery ≠ diagnoza). Otwórz klatkę dowodową, sprawdź parametry wody i rozważ konsultację z weterynarzem; Posejdon nie przepisuje leków na podstawie kamery.',
         deepLinkRoute: '/advisor',
       ),
     );
 
     _refresh();
     await _ref.read(liveMonitoringProvider.notifier).runOnDemandFrameScan();
-    return 'Zasymulowano wykrycie ospy rybiej (89%) na Wideo 24/7 + plan leczenia w Doradcy AI.';
+    return 'Zasymulowano wstępną obserwację ospy rybiej (89%) na Wideo 24/7 + bezpieczną listę weryfikacji w Doradcy AI.';
   }
 
   Future<String> triggerAutoSpeciesDiscoveryScenario(String aquariumId) async {
@@ -1504,15 +1644,15 @@ class AppActionsController {
         createdAt: DateTime.now(),
         tier: AlertTier.warning,
         sourceModule: AlertSourceModule.sensor,
-        titlePl: 'Rozłączony sensor: ${tempSensor.namePl}',
+        titlePl: 'Przerwa łączności urządzenia: ${tempSensor.namePl}',
         messagePl:
-            'Brak odczytów od ponad 20 minut. Sprawdź zasilanie sondy lub połączenie Wi-Fi / MQTT.',
-        deepLinkRoute: '/water',
+            'Problem łączności (nie awaria akwarium): brak danych od ponad 22 min. Sprawdź zasilanie lub Wi-Fi/MQTT; brak danych nie oznacza, że woda jest w normie.',
+        deepLinkRoute: '/water?tab=sensors',
       ),
     );
 
     _refresh();
-    return 'Oznaczono "${tempSensor.namePl}" jako Offline i wysłano ostrzeżenie.';
+    return 'Oznaczono "${tempSensor.namePl}" jako Offline (przerwa łączności) i wysłano powiadomienie.';
   }
 
   Future<String> resetDemoData() async {

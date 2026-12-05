@@ -74,13 +74,20 @@ class SensorsPanel extends ConsumerWidget {
             final needsCal = sensor.status == SensorStatus.needsCalibration ||
                 (sensor.nextCalibrationDue != null &&
                     sensor.nextCalibrationDue!.isBefore(DateTime.now()));
+            final staleMinutes =
+                DateTime.now().difference(sensor.lastUpdatedAt).inMinutes;
+            final hasOutage =
+                sensor.status == SensorStatus.offline || staleMinutes >= 15;
+            final ackedIds = ref.watch(acknowledgedOutageDevicesProvider);
+            final isAcked = ackedIds.contains(sensor.id);
 
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: GlassCard(
-                borderColor: sensor.status == SensorStatus.online
+                borderColor: !hasOutage && sensor.status == SensorStatus.online
                     ? null
-                    : statusColor.withValues(alpha: 0.65),
+                    : (hasOutage ? AppColors.critical : statusColor)
+                        .withValues(alpha: 0.65),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -96,9 +103,13 @@ class SensorsPanel extends ConsumerWidget {
                           ),
                         ),
                         StatusBadge(
-                          label: AppStrings.sensorStatusLabel(sensor.status),
-                          color: statusColor,
-                          pulsing: sensor.status == SensorStatus.online,
+                          label: hasOutage &&
+                                  sensor.status == SensorStatus.online
+                              ? 'Brak sygnału (${staleMinutes}m)'
+                              : AppStrings.sensorStatusLabel(sensor.status),
+                          color: hasOutage ? AppColors.critical : statusColor,
+                          pulsing: !hasOutage &&
+                              sensor.status == SensorStatus.online,
                         ),
                       ],
                     ),
@@ -132,10 +143,106 @@ class SensorsPanel extends ConsumerWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Ostatni odczyt: ${formatTimeAgoPl(sensor.lastUpdatedAt)} • '
+                      'Ostatni sygnał: ${formatTimeAgoPl(sensor.lastUpdatedAt)} • '
                       'Typ: ${AppStrings.sensorTypeLabel(sensor.sensorType)}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
+                    if (hasOutage) ...[
+                      const SizedBox(height: 8),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.critical.withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: AppColors.critical.withValues(alpha: 0.45),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.wifi_off_rounded,
+                                  size: 16,
+                                  color: AppColors.critical,
+                                ),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    'Problem łączności urządzenia (nie awaria akwarium)',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.critical,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Urządzenie w „${bundle.aquarium.name}” przestało raportować (${formatTimeAgoPl(sensor.lastUpdatedAt)}). Brak danych nie oznacza, że parametry są w normie — sprawdź zasilanie/Wi-Fi lub wykonaj test ręczny.',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              children: [
+                                if (!isAcked)
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    onPressed: () {
+                                      ref
+                                          .read(appActionsProvider)
+                                          .acknowledgeDeviceOutage(sensor.id);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Potwierdzono przerwę urządzenia „${sensor.namePl}”.',
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.check_rounded, size: 15),
+                                    label: const Text('Potwierdź przerwę'),
+                                  )
+                                else
+                                  const StatusBadge(
+                                    label: 'Przerwa potwierdzona',
+                                    color: AppColors.secondaryCyan,
+                                  ),
+                                FilledButton.tonalIcon(
+                                  style: FilledButton.styleFrom(
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  onPressed: () async {
+                                    await ref
+                                        .read(appActionsProvider)
+                                        .reconnectSensor(sensor);
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Przywrócono łączność z „${sensor.namePl}” — dane znów spływają.',
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  icon: const Icon(Icons.wifi_rounded, size: 15),
+                                  label: const Text('Przywróć łączność'),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     if (sensor.mqttTopicPlaceholder.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Text(

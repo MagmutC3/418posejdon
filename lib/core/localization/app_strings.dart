@@ -253,102 +253,117 @@ abstract final class AppStrings {
         VideoEventType.monitoringHeartbeat => 'Raport 24/7',
       };
 
+  static String careReminderCategoryLabel(CareReminderCategory category) =>
+      switch (category) {
+        CareReminderCategory.waterChange => 'Podmiana wody',
+        CareReminderCategory.waterTesting => 'Pomiar parametrów wody',
+        CareReminderCategory.filterMaintenance => 'Serwis filtra',
+        CareReminderCategory.fertilization => 'Nawożenie / suplementacja',
+        CareReminderCategory.feedingCheck => 'Kontrola karmienia',
+        CareReminderCategory.custom => 'Własne zadanie',
+      };
+
   static const Map<DiseaseFlag, DiseaseProfile> diseaseProfiles = {
     DiseaseFlag.ich: DiseaseProfile(
       flag: DiseaseFlag.ich,
-      namePl: 'Ospa rybia (Ich)',
+      namePl: 'Możliwe objawy: Ospa rybia (Ich)',
       symptomsPl: [
-        'Drobne, białe punkciki przypominające kaszę mannę na płetwach i ciele',
-        'Ocieranie się ryb o podłoże, korzenie i kamienie',
-        'Przyspieszony oddech i sklejone płetwy',
+        'Drobne, białe punkciki przypominające kaszę mannę na płetwach lub ciele (mogą być też artefaktem światła lub drobinek w wodzie)',
+        'Możliwe ocieranie się ryb o podłoże, korzenie lub dekoracje',
+        'Przyspieszony oddech lub sklejone płetwy',
       ],
-      contagiousnessPl: 'Bardzo wysoka — pasożyt szybko rozprzestrzenia się w całym zbiorniku',
+      contagiousnessPl:
+          'Uwaga (niepewność wizualna): Kamera nie stawia diagnozy — jeśli białe punkciki potwierdzisz gołym okiem, pasożyt może szybko rozprzestrzeniać się w zbiorniku.',
       quarantineAdvicePl:
-          'W przypadku pojedynczych ryb rozważ zbiornik kwarantannowy / szpitalny; przy wielu rybach lecz cały zbiornik główny po wyjęciu węgla aktywnego.',
+          'Najpierw obejrzyj rybę z bliska w dobrym świetle i zweryfikuj temperaturę oraz NH₃/NO₂⁻. Rozważ konsultację z weterynarzem ichtiopatologiem przed przeniesieniem do zbiornika kwarantannowego.',
       treatmentOverviewPl:
-          'Stopniowe podniesienie temperatury (o ile obsada to toleruje), silne napowietrzanie, dokładne odmulenie dna oraz kuracja bezpieczna dla obecnych bezkręgowców.',
+          'Posejdon nie przepisuje leków ani dawek na podstawie samej kamery. Bezpieczne kolejne kroki: powtórzenie testów wody, obserwacja z bliska oraz konsultacja z wykwalifikowanym lekarzem weterynarii zajmującym się rybami.',
     ),
     DiseaseFlag.finRot: DiseaseProfile(
       flag: DiseaseFlag.finRot,
-      namePl: 'Martwica płetw',
+      namePl: 'Możliwe objawy: Martwica płetw',
       symptomsPl: [
-        'Postrzępione, mlecznobiałe lub zaczerwienione krawędzie płetw',
+        'Postrzępione, mlecznobiałe lub zaczerwienione krawędzie płetw (do odróżnienia od mechanicznych podgryzień przez inne ryby)',
         'Stopniowy ubytek tkanki płetwowej',
-        'Osłabienie apetytu i chowanie się w roślinach',
+        'Możliwe osłabienie aktywności lub chowanie się',
       ],
-      contagiousnessPl: 'Umiarkowana — zwykle wywołana stresem i pogorszeniem jakości wody',
+      contagiousnessPl:
+          'Niepewność obserwacji: Uszkodzenia płetw często wynikają ze stresu, jakości wody lub agresji współmieszkańców — kamera nie przesądza przyczyny.',
       quarantineAdvicePl:
-          'Izoluj silnie osłabione osobniki w zbiorniku szpitalnym z bardzo czystą, dobrze natlenioną wodą.',
+          'Sprawdź z bliska, czy inne ryby nie podgryzają płetw oraz zmierz NH₃/NH₄⁺, NO₂⁻ i NO₃⁻.',
       treatmentOverviewPl:
-          'Natychmiastowa poprawa parametrów wody (podmiana 30–40%), dodatek liści ketapangu / garbników, a w zaawansowanym stadium preparat antybakteryjny.',
+          'Posejdon nie przepisuje preparatów leczniczych z analizy wideo. Zweryfikuj jakość wody i skonsultuj dalsze kroki z weterynarzem ichtiopatologiem.',
     ),
     DiseaseFlag.fungus: DiseaseProfile(
       flag: DiseaseFlag.fungus,
-      namePl: 'Pleśniawka',
+      namePl: 'Możliwe objawy: Pleśniawka',
       symptomsPl: [
         'Białawy lub szarawy nalot przypominający kępki waty na skórze lub płetwach',
-        'Często pojawia się w miejscu urazów mechanicznych',
-        'Ospałość i brak apetytu',
+        'Często pojawia się w miejscu drobnych otarć',
+        'Możliwa ospałość i spadek apetytu',
       ],
-      contagiousnessPl: 'Umiarkowana — atakuje głównie ryby z uszkodzonym śluzem',
+      contagiousnessPl:
+          'Niepewność obserwacji: Obraz może przypominać infekcję bakteryjną lub uszkodzenie śluzu — wymaga obejrzenia ryby z bliska.',
       quarantineAdvicePl:
-          'Zalecana kwarantanna chorej ryby w zbiorniku szpitalnym, aby uniknąć stresu ze strony współmieszkańców.',
+          'Sprawdź stan fizyczny ryby i parametry wody. Przy postępujących zmianach skontaktuj się z weterynarzem zajmującym się rybami.',
       treatmentOverviewPl:
-          'Podmiana wody, preparat przeciwgrzybiczy (uwaga na bezkręgowce!), utrzymanie czystego podłoża i stabilnej temperatury.',
+          'Nie stosuj leków wyłącznie na podstawie alertu kamery — najpierw zweryfikuj obserwację osobiście i sprawdź parametry wody.',
     ),
     DiseaseFlag.dropsy: DiseaseProfile(
       flag: DiseaseFlag.dropsy,
-      namePl: 'Puchlina wodna',
+      namePl: 'Możliwe objawy: Puchlina wodna',
       symptomsPl: [
-        'Silnie rozdęty brzuch i odstające łuski („efekt szyszki”)',
-        'Wytrzeszcz oczu i blade skrzela',
-        'Ciężki oddech i apatia przy dnie',
+        'Wyraźnie powiększony brzuch lub odstające łuski (do odróżnienia od przejedzenia lub ciąży/ikry)',
+        'Możliwy wytrzeszcz oczu lub cięższy oddech',
       ],
-      contagiousnessPl: 'Niska do umiarkowanej — objaw niewydolności narządów / infekcji bakteryjnej',
+      contagiousnessPl:
+          'Niepewność obserwacji: Kamera może pomylić zaokrąglony brzuch po karmieniu z obrzękiem — konieczna weryfikacja z góry i z boku.',
       quarantineAdvicePl:
-          'Natychmiast odizoluj rybę w zbiorniku szpitalnym z mocnym napowietrzaniem.',
+          'Obejrzyj rybę z góry (czy łuski odstają), zmierz NH₃/NO₂⁻ i skonsultuj się pilnie z weterynarzem ichtiopatologiem.',
       treatmentOverviewPl:
-          'Kąpiel w soli Epsom w zbiorniku szpitalnym, ścisła kontrola azotynów i amoniaku w akwarium głównym, konsultacja leczenia antybakteryjnego.',
+          'Posejdon nie zaleca dawkowania leków z samego wideo. Najpierw zweryfikuj stan ryby na żywo oraz parametry wody.',
     ),
     DiseaseFlag.velvet: DiseaseProfile(
       flag: DiseaseFlag.velvet,
-      namePl: 'Choroba aksamitna (Oodinoza)',
+      namePl: 'Możliwe objawy: Choroba aksamitna (Oodinoza)',
       symptomsPl: [
-        'Złotawy, rdzawy lub pylisty nalot na ciele widoczny pod światło',
-        'Częste ocieranie się o dekoracje i sklejone płetwy',
-        'Pływanie przy tafli (przyducha)',
+        'Złotawy lub pylisty nalot widoczny pod światło (często trudny do odróżnienia od odbić światła w kamerze)',
+        'Możliwe częste ocieranie się i sklejone płetwy',
       ],
-      contagiousnessPl: 'Bardzo wysoka — wymaga szybkiej reakcji',
+      contagiousnessPl:
+          'Wysoka niepewność na samej kamerze — zweryfikuj rybę latarką pod kątem w zaciemnionym pokoju.',
       quarantineAdvicePl:
-          'Zaciemnij zbiornik (pasożyt wykorzystuje światło do fotosyntezy) i zastosuj pełny cykl leczenia.',
+          'Sprawdź parametry wody, zachowanie wszystkich ryb i skonsultuj objawy z lekarzem weterynarii.',
       treatmentOverviewPl:
-          'Wyłączenie oświetlenia na czas kuracji, mocne napowietrzanie, preparat na oodinozę (w zbiorniku bez krewetek i ślimaków).',
+          'Nie wdrażaj chemii na podstawie samego obrazu z kamery — najpierw potwierdź objawy osobiście.',
     ),
     DiseaseFlag.cloudyEye: DiseaseProfile(
       flag: DiseaseFlag.cloudyEye,
-      namePl: 'Zmętnienie oczu',
+      namePl: 'Możliwe objawy: Zmętnienie oczu',
       symptomsPl: [
-        'Mleczna, mętna mgiełka na rogówce jednego lub obu oczu',
-        'Ostrożniejsze pływanie i trudności z chwytaniem pokarmu',
+        'Mleczna mgiełka na rogówce oka (może być odbiciem lampy na szybie)',
+        'Ostrożniejsze pływanie',
       ],
-      contagiousnessPl: 'Niska — często skutek urazu lub wysokich azotanów (NO₃⁻)',
+      contagiousnessPl:
+          'Niepewność obserwacji: Często wynika z urazu mechanicznego lub pogorszenia jakości wody (wysokie NO₃⁻).',
       quarantineAdvicePl:
-          'Obserwuj w zbiorniku głównym, o ile ryba nie jest nękana przez inne gatunki.',
+          'Sprawdź rybę z bliska bez odblasków i zmierz azotany (NO₃⁻), pH oraz amoniak.',
       treatmentOverviewPl:
-          'Seria podmian wody obniżających NO₃⁻, sprawdzenie amoniaku i pH, dieta bogata w witaminy.',
+          'Zweryfikuj parametry wody i obserwuj, czy objaw się cofa; w razie pogorszenia skonsultuj się ze specjalistą.',
     ),
     DiseaseFlag.clampedFins: DiseaseProfile(
       flag: DiseaseFlag.clampedFins,
-      namePl: 'Sklejone płetwy',
+      namePl: 'Możliwe objawy: Sklejone płetwy (stres)',
       symptomsPl: [
         'Płetwy ściśle przylegające do ciała zamiast naturalnie rozłożonych',
-        'Kołyszący chód i chowanie się w kącie zbiornika',
+        'Chowanie się lub kołyszące pływanie',
       ],
-      contagiousnessPl: 'Wskaźnik silnego stresu — często wczesny objaw choroby lub skoku toksyn',
+      contagiousnessPl:
+          'Niespecyficzny sygnał stresu — nie oznacza automatycznie konkretnej choroby.',
       quarantineAdvicePl:
-          'Najpierw natychmiast zmierz NH₃/NH₄⁺, NO₂⁻, pH i temperaturę przed przenoszeniem ryby.',
+          'Najpierw zmierz temperaturę, pH, NH₃/NH₄⁺ i NO₂⁻ oraz sprawdź pracę grzałki i filtra.',
       treatmentOverviewPl:
-          'Wyeliminuj źródło stresu (skok parametrów, chłód, agresja), wykonaj podmianę 25–30% wody o identycznej temperaturze.',
+          'Poszukaj przyczyny stresu (parametry wody, chłód, agresja) i obserwuj rybę po wyeliminowaniu czynników środowiskowych.',
     ),
   };
 }

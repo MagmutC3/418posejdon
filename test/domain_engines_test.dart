@@ -209,10 +209,14 @@ void main() {
       expect(rec.severity, AlertSeverity.critical);
       expect(rec.suggestedWaterChangePct, 50.0);
       expect(rec.suggestedWaterChangeLiters, 60.0);
-      expect(rec.steps.first.instructionPl, contains('60 L'));
+      expect(rec.steps.first.instructionPl, contains('powtórz test'));
+      expect(
+        rec.steps.any((s) => s.instructionPl.contains('60 L')),
+        isTrue,
+      );
     });
 
-    test('includes copper/malachite safety warning when shrimp exist in tank',
+    test('includes copper/malachite safety warning and non-prescriptive vet advice when shrimp exist in tank',
         () {
       final inhabitants = SeedData.buildStarterInhabitants(now)
           .where((i) => i.aquariumId == plantedTank.id)
@@ -230,8 +234,18 @@ void main() {
       expect(rec.severity, AlertSeverity.critical);
       expect(
         rec.safetyWarningsPl.any(
-          (w) => w.contains('miedzią') && w.contains('krewetki'),
+          (w) => w.contains('miedź') && w.contains('krewetki'),
         ),
+        isTrue,
+      );
+      expect(
+        rec.safetyWarningsPl.any(
+          (w) => w.contains('nie przepisuje leków'),
+        ),
+        isTrue,
+      );
+      expect(
+        rec.steps.any((s) => s.instructionPl.contains('weterynarii')),
         isTrue,
       );
       expect(rec.suggestedWaterChangeLiters, 36.0); // 30% of 120L
@@ -299,6 +313,7 @@ void main() {
         latestBehavior: behaviors.last,
         recentVideoEvents: const [],
         sensors: sensors,
+        now: now,
       );
 
       expect(healthyScore.overallScore, greaterThanOrEqualTo(85));
@@ -312,6 +327,7 @@ void main() {
         latestBehavior: behaviors.last,
         recentVideoEvents: const [],
         sensors: sensors,
+        now: now,
       );
 
       expect(spikedScore.overallScore, lessThanOrEqualTo(48));

@@ -87,6 +87,111 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
+            // 0. Always-visible Monitoring & Connectivity Status Banner (Stories 1, 5, 6)
+            if (score.hasDeviceOutage || score.isDataIncompleteOrUnmonitored) ...[
+              GlassCard(
+                borderColor: score.hasDeviceOutage
+                    ? AppColors.critical.withValues(alpha: 0.75)
+                    : AppColors.warning.withValues(alpha: 0.75),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          score.hasDeviceOutage
+                              ? Icons.wifi_off_rounded
+                              : Icons.info_outline_rounded,
+                          size: 18,
+                          color: score.hasDeviceOutage
+                              ? AppColors.critical
+                              : AppColors.warning,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            score.hasDeviceOutage
+                                ? 'Przerwa w monitoringu urządzeń (problem łączności ≠ awaria akwarium)'
+                                : 'Niepełne lub nieaktualne dane monitoringu',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
+                              color: score.hasDeviceOutage
+                                  ? AppColors.critical
+                                  : AppColors.warning,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Brak bieżących danych nie oznacza, że zbiornik jest zdrowy ani stale monitorowany.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                    if (score.deviceOutages.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      ...score.deviceOutages.map(
+                        (o) => Padding(
+                          padding: const EdgeInsets.only(bottom: 4),
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                '• ${o.deviceNamePl}: ${o.reasonPl} (ostatni sygnał: ${formatTimeAgoPl(o.lastReceivedAt)})',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                              if (!o.isAcknowledged)
+                                OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                  onPressed: () => ref
+                                      .read(appActionsProvider)
+                                      .acknowledgeDeviceOutage(o.deviceId),
+                                  child: const Text('Potwierdź przerwę'),
+                                )
+                              else
+                                const StatusBadge(
+                                  label: 'Potwierdzono',
+                                  color: AppColors.secondaryCyan,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        FilledButton.tonalIcon(
+                          style: FilledButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          onPressed: () => context.go('/water?tab=sensors'),
+                          icon: const Icon(Icons.sensors_rounded, size: 15),
+                          label: const Text('Sprawdź urządzenia'),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                          ),
+                          onPressed: () => context.go('/water'),
+                          icon: const Icon(Icons.science_outlined, size: 15),
+                          label: const Text('Dodaj pomiar ręczny'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+
             // 1. Tank Health Score Card
             GlassCard(
               borderColor: scoreColor.withValues(alpha: 0.55),
@@ -113,11 +218,28 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 6),
-                        StatusBadge(
-                          label: score.statusPl,
-                          color: scoreColor,
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          children: [
+                            StatusBadge(
+                              label: score.statusPl,
+                              color: scoreColor,
+                            ),
+                            if (bundle.aquarium.closerMonitoringEnabled)
+                              const StatusBadge(
+                                label: 'Priorytet',
+                                color: AppColors.warning,
+                                icon: Icons.star_rounded,
+                              ),
+                          ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 6),
+                        Text(
+                          score.monitoringSummaryPl,
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                        const SizedBox(height: 8),
                         Wrap(
                           spacing: 6,
                           runSpacing: 6,
@@ -456,6 +578,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       size: 16, color: AppColors.primaryTeal),
                   label: const Text(AppStrings.qaScanFish),
                   onPressed: () => context.go('/video'),
+                ),
+                ActionChip(
+                  avatar: const Icon(Icons.event_repeat_rounded,
+                      size: 16, color: AppColors.secondaryCyan),
+                  label: Text(
+                    bundle.missedRemindersCount > 0
+                        ? 'Opieka (${bundle.missedRemindersCount} zaległe)'
+                        : 'Harmonogram opieki',
+                  ),
+                  onPressed: () => context.go('/water?tab=care'),
                 ),
                 ActionChip(
                   avatar: const Icon(Icons.checklist_rounded,

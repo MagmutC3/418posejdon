@@ -41,6 +41,44 @@ class AquariumsScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 10),
+
+        // Story 2 (Maya): Beginner Setup Assistant Entry Card
+        GlassCard(
+          borderColor: AppColors.secondaryCyan.withValues(alpha: 0.65),
+          onTap: () => context.push('/aquariums/assistant'),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.school_rounded,
+                color: AppColors.secondaryCyan,
+                size: 26,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Asystent startowy (Dla początkujących)',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Opisz planowane akwarium własnymi słowami — sprawdzimy braki, ważne kontrole i zgodność gatunków.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+
         tanksAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => Text('Błąd wczytywania zbiorników: $e'),
@@ -142,9 +180,16 @@ class _TankOverviewCard extends ConsumerWidget {
     final bundle = bundleAsync.asData?.value;
     final score = bundle?.healthScore;
     final latestWater = bundle?.latestWater;
+    final waterCtx = bundle?.waterContextReport;
+    final missedReminders = bundle?.missedRemindersCount ?? 0;
+    final outageCount = score?.deviceOutages.length ?? 0;
 
     return GlassCard(
-      borderColor: isSelected ? AppColors.primaryTeal : null,
+      borderColor: isSelected
+          ? AppColors.primaryTeal
+          : (outageCount > 0
+              ? AppColors.critical.withValues(alpha: 0.6)
+              : null),
       onTap: () {
         ref.read(selectedAquariumIdProvider.notifier).select(tank.id);
         ref.read(liveMonitoringProvider.notifier).runOnDemandFrameScan();
@@ -191,7 +236,8 @@ class _TankOverviewCard extends ConsumerWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${AppStrings.tankTypeLabel(tank.tankType)} • ${tank.volumeLiters.round()} L',
+                      '${AppStrings.tankTypeLabel(tank.tankType)} • ${tank.volumeLiters.round()} L'
+                      '${score != null ? ' • ${score.statusPl}' : ''}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 6),
@@ -199,22 +245,51 @@ class _TankOverviewCard extends ConsumerWidget {
                       spacing: 6,
                       runSpacing: 4,
                       children: [
+                        if (tank.closerMonitoringEnabled)
+                          const StatusBadge(
+                            label: 'Priorytet',
+                            color: AppColors.warning,
+                            icon: Icons.star_rounded,
+                          ),
                         if (latestWater != null)
                           StatusBadge(
                             label:
                                 '${latestWater.tempC.toStringAsFixed(1)}°C • pH ${latestWater.ph.toStringAsFixed(1)}',
-                            color: AppColors.secondaryCyan,
+                            color: waterCtx?.isStale == true
+                                ? AppColors.warning
+                                : AppColors.secondaryCyan,
+                          )
+                        else
+                          const StatusBadge(
+                            label: 'Brak pomiarów',
+                            color: AppColors.warning,
                           ),
                         if (tank.is24x7MonitoringEnabled)
                           const StatusBadge(
                             label: 'Kamera 24/7',
                             color: AppColors.primaryTeal,
                             pulsing: true,
+                          )
+                        else
+                          const StatusBadge(
+                            label: 'Bez kamery 24/7',
+                            color: AppColors.warning,
+                          ),
+                        if (outageCount > 0)
+                          StatusBadge(
+                            label: 'Przerwy urządzeń: $outageCount',
+                            color: AppColors.critical,
+                            icon: Icons.wifi_off_rounded,
                           ),
                         if (unreadAlerts > 0)
                           StatusBadge(
                             label: 'Alerty: $unreadAlerts',
                             color: AppColors.critical,
+                          ),
+                        if (missedReminders > 0)
+                          StatusBadge(
+                            label: 'Zaległe zadania: $missedReminders',
+                            color: AppColors.warning,
                           ),
                       ],
                     ),
@@ -223,12 +298,67 @@ class _TankOverviewCard extends ConsumerWidget {
               ),
             ],
           ),
+          if (waterCtx != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              waterCtx.freshnessLabelPl,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: waterCtx.isStale ? AppColors.warning : null,
+                  ),
+            ),
+          ],
+          if (score != null &&
+              (score.isDataIncompleteOrUnmonitored || score.hasDeviceOutage)) ...[
+            const SizedBox(height: 4),
+            Text(
+              '⚠ ${score.monitoringSummaryPl} — brak alertów nie oznacza braku problemów.',
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: score.hasDeviceOutage
+                        ? AppColors.critical
+                        : AppColors.warning,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ],
           const SizedBox(height: 10),
           Wrap(
             spacing: 8,
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                ),
+                onPressed: () => ref
+                    .read(appActionsProvider)
+                    .toggleCloserMonitoring(tank),
+                icon: Icon(
+                  tank.closerMonitoringEnabled
+                      ? Icons.star_rounded
+                      : Icons.star_border_rounded,
+                  size: 15,
+                  color: tank.closerMonitoringEnabled
+                      ? AppColors.warning
+                      : null,
+                ),
+                label: Text(
+                  tank.closerMonitoringEnabled
+                      ? 'Priorytet WŁ.'
+                      : 'Priorytet',
+                ),
+              ),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                ),
+                onPressed: () {
+                  ref.read(selectedAquariumIdProvider.notifier).select(tank.id);
+                  context.go('/water?tab=care');
+                },
+                icon: const Icon(Icons.event_repeat_rounded, size: 15),
+                label: const Text('Opieka'),
+              ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   visualDensity: VisualDensity.compact,

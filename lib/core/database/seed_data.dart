@@ -754,6 +754,7 @@ abstract final class SeedData {
           cameraSourceMode: CameraSourceMode.simulated,
           rtspUrl: 'rtsp://192.168.1.43:554/stream1',
           is24x7MonitoringEnabled: true,
+          closerMonitoringEnabled: true,
           createdAt: now.subtract(const Duration(days: 12)),
         ),
       ];
@@ -1453,6 +1454,69 @@ abstract final class SeedData {
               'Wszystkie 19 ryb i 18 bezkręgowców w Akwarium Roślinnym 120L wykazują stabilny poziom aktywności.',
           deepLinkRoute: '/video',
           isRead: true,
+        ),
+      ];
+
+  /// Story 4: Pre-seeded recurring routine maintenance reminders scoped per aquarium.
+  static List<CareReminder> buildStarterCareReminders(DateTime now) => [
+        CareReminder(
+          id: 'rem_t1_wc',
+          aquariumId: tankPlantedId,
+          titlePl: 'Cotygodniowa podmiana wody 25–30%',
+          notesPl:
+              'Woda RO + mineralizator do GH 7. Zawsze dopasuj objętość do aktualnego NO₃⁻.',
+          category: CareReminderCategory.waterChange,
+          intervalDays: 7,
+          nextDueAt: now.add(const Duration(days: 4)),
+          lastCompletedAt: now.subtract(const Duration(days: 3)),
+          contextCheckHintPl:
+              'Przed podmianą sprawdź NO₃⁻ i TDS — jeśli wartości są bardzo niskie, rozważ mniejszą podmianę.',
+        ),
+        CareReminder(
+          id: 'rem_t1_fert',
+          aquariumId: tankPlantedId,
+          titlePl: 'Kontrola nawożenia mikro/makro i przycinanie roślin',
+          notesPl: 'Sprawdź kondycję roślin i poziom potasu / żelaza.',
+          category: CareReminderCategory.fertilization,
+          intervalDays: 7,
+          nextDueAt: now.add(const Duration(days: 2)),
+          contextCheckHintPl:
+              'Nie podawaj nawozów automatycznie z grafiku, jeśli widać glony lub niestabilne parametry.',
+        ),
+        CareReminder(
+          id: 'rem_t2_wc',
+          aquariumId: tankAmazonId,
+          titlePl: 'Podmiana wody i odmulanie piasku (Amazonka 240L)',
+          notesPl:
+              'Usunięcie zalegających resztek po mrożonkach przy zachowaniu naturalnych garbników.',
+          category: CareReminderCategory.waterChange,
+          intervalDays: 7,
+          nextDueAt: now.subtract(const Duration(days: 1)), // Gently visible missed task!
+          lastCompletedAt: now.subtract(const Duration(days: 8)),
+          contextCheckHintPl:
+              'Aktualne NO₃⁻ wynosi 42 mg/L — ten kontekst potwierdza zasadność wykonania podmiany.',
+        ),
+        CareReminder(
+          id: 'rem_t2_filter',
+          aquariumId: tankAmazonId,
+          titlePl: 'Płukanie prefiltra gąbkowego (wyłącznie w wodzie z akwarium)',
+          notesPl: 'Utrzymuje stały przepływ filtra kubełkowego 1500 l/h.',
+          category: CareReminderCategory.filterMaintenance,
+          intervalDays: 14,
+          nextDueAt: now.add(const Duration(days: 5)),
+          contextCheckHintPl:
+              'Jeśli przepływ jest nadal mocny i woda klarowna, możesz bezpiecznie odłożyć czyszczenie.',
+        ),
+        CareReminder(
+          id: 'rem_t3_test',
+          aquariumId: tankHospitalId,
+          titlePl: 'Pomiar NH₃/NH₄⁺ i NO₂⁻ w zbiorniku szpitalnym',
+          notesPl: 'Niestabilny cykl azotowy wymaga częstszej kontroli toksyn.',
+          category: CareReminderCategory.waterTesting,
+          intervalDays: 2,
+          nextDueAt: now.add(const Duration(hours: 12)),
+          contextCheckHintPl:
+              'W zbiorniku kwarantannowym ważniejsze od sztywnego kalendarza jest zachowanie ryb i bieżący wynik NO₂⁻.',
         ),
       ];
 }

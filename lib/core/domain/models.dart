@@ -142,6 +142,7 @@ class Aquarium {
     required this.cameraSourceMode,
     this.rtspUrl,
     required this.is24x7MonitoringEnabled,
+    this.closerMonitoringEnabled = false,
     required this.createdAt,
   });
 
@@ -165,6 +166,7 @@ class Aquarium {
   final CameraSourceMode cameraSourceMode;
   final String? rtspUrl;
   final bool is24x7MonitoringEnabled;
+  final bool closerMonitoringEnabled;
   final DateTime createdAt;
 
   bool get isMarine => tankType == TankType.marine;
@@ -190,6 +192,7 @@ class Aquarium {
     CameraSourceMode? cameraSourceMode,
     String? rtspUrl,
     bool? is24x7MonitoringEnabled,
+    bool? closerMonitoringEnabled,
     DateTime? createdAt,
   }) {
     return Aquarium(
@@ -214,6 +217,8 @@ class Aquarium {
       rtspUrl: rtspUrl ?? this.rtspUrl,
       is24x7MonitoringEnabled:
           is24x7MonitoringEnabled ?? this.is24x7MonitoringEnabled,
+      closerMonitoringEnabled:
+          closerMonitoringEnabled ?? this.closerMonitoringEnabled,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -973,4 +978,100 @@ class NotificationPreferences {
           allowCriticalInQuietHours ?? this.allowCriticalInQuietHours,
     );
   }
+}
+
+/// Story 4: Recurring routine maintenance reminder tailored to a specific aquarium.
+enum CareReminderCategory {
+  waterChange,
+  waterTesting,
+  filterMaintenance,
+  fertilization,
+  feedingCheck,
+  custom,
+}
+
+class CareReminder {
+  const CareReminder({
+    required this.id,
+    required this.aquariumId,
+    required this.titlePl,
+    required this.notesPl,
+    required this.category,
+    required this.intervalDays,
+    required this.nextDueAt,
+    this.lastCompletedAt,
+    this.snoozedUntil,
+    this.isEnabled = true,
+    this.contextCheckHintPl = '',
+  });
+
+  final String id;
+  final String aquariumId;
+  final String titlePl;
+  final String notesPl;
+  final CareReminderCategory category;
+  final int intervalDays;
+  final DateTime nextDueAt;
+  final DateTime? lastCompletedAt;
+  final DateTime? snoozedUntil;
+  final bool isEnabled;
+  final String contextCheckHintPl;
+
+  DateTime get effectiveDueAt =>
+      (snoozedUntil != null && snoozedUntil!.isAfter(nextDueAt))
+          ? snoozedUntil!
+          : nextDueAt;
+
+  bool get isMissed => isEnabled && effectiveDueAt.isBefore(DateTime.now());
+
+  bool get isSnoozed =>
+      snoozedUntil != null && snoozedUntil!.isAfter(DateTime.now());
+
+  CareReminder copyWith({
+    String? titlePl,
+    String? notesPl,
+    CareReminderCategory? category,
+    int? intervalDays,
+    DateTime? nextDueAt,
+    DateTime? lastCompletedAt,
+    DateTime? snoozedUntil,
+    bool clearSnooze = false,
+    bool? isEnabled,
+    String? contextCheckHintPl,
+  }) {
+    return CareReminder(
+      id: id,
+      aquariumId: aquariumId,
+      titlePl: titlePl ?? this.titlePl,
+      notesPl: notesPl ?? this.notesPl,
+      category: category ?? this.category,
+      intervalDays: intervalDays ?? this.intervalDays,
+      nextDueAt: nextDueAt ?? this.nextDueAt,
+      lastCompletedAt: lastCompletedAt ?? this.lastCompletedAt,
+      snoozedUntil: clearSnooze ? null : (snoozedUntil ?? this.snoozedUntil),
+      isEnabled: isEnabled ?? this.isEnabled,
+      contextCheckHintPl: contextCheckHintPl ?? this.contextCheckHintPl,
+    );
+  }
+}
+
+/// Story 6: Explicit distinction between device/monitoring outages and aquarium health issues.
+class DeviceOutageItem {
+  const DeviceOutageItem({
+    required this.deviceId,
+    required this.aquariumId,
+    required this.aquariumName,
+    required this.deviceNamePl,
+    required this.lastReceivedAt,
+    required this.reasonPl,
+    this.isAcknowledged = false,
+  });
+
+  final String deviceId;
+  final String aquariumId;
+  final String aquariumName;
+  final String deviceNamePl;
+  final DateTime lastReceivedAt;
+  final String reasonPl;
+  final bool isAcknowledged;
 }

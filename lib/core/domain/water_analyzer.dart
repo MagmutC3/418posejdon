@@ -68,8 +68,122 @@ class ParameterEvaluation {
   final String safeRangeLabelPl;
 }
 
+/// Story 3 (Sam): Surfaces measurement freshness (stale detection), missing context,
+/// and exact data provenance so owners never mistake stale/single readings for certainty.
+class WaterReadingContextReport {
+  const WaterReadingContextReport({
+    required this.isStale,
+    required this.freshnessLabelPl,
+    required this.dataBasisPl,
+    required this.missingContextPl,
+    required this.cautionNotePl,
+  });
+
+  final bool isStale;
+  final String freshnessLabelPl;
+  final List<String> dataBasisPl;
+  final List<String> missingContextPl;
+  final String cautionNotePl;
+}
+
 /// Computes dynamic species-aware water parameter ranges and evaluates safety.
 abstract final class WaterSafetyAnalyzer {
+  static WaterReadingContextReport analyzeFreshnessAndContext({
+    required Aquarium aquarium,
+    required List<WaterReading> readings,
+    required List<TankInhabitant> inhabitants,
+    required List<UserContextLog> contextLogs,
+    DateTime? now,
+  }) {
+    final clock = now ?? DateTime.now();
+    final missing = <String>[];
+    final basis = <String>[];
+
+    if (readings.isEmpty) {
+      return WaterReadingContextReport(
+        isStale: true,
+        freshnessLabelPl: 'Brak zapisanych pomiarów wody',
+        dataBasisPl: ['Zbiornik: ${aquarium.name} (${aquarium.volumeLiters.round()} L)'],
+        missingContextPl: const [
+          'Brak jakiegokolwiek pomiaru wody — dodaj pierwszy test, aby ocenić parametry.',
+        ],
+        cautionNotePl:
+            'Brak pomiarów nie oznacza, że woda jest bezpieczna. Wykonaj podstawowy pomiar NH₃, NO₂⁻, NO₃⁻ i pH.',
+      );
+    }
+
+    final latest = readings.last;
+    final age = clock.difference(latest.recordedAt);
+    final isSensor = latest.source == ReadingSource.sensor;
+    final staleThreshold =
+        isSensor ? const Duration(hours: 6) : const Duration(hours: 72);
+    final isStale = age > staleThreshold;
+
+    final ageText = age.inMinutes < 60
+        ? '${age.inMinutes} min temu'
+        : (age.inHours < 48
+            ? '${age.inHours} godz. temu'
+            : '${age.inDays} dni temu');
+
+    final sourceText = switch (latest.source) {
+      ReadingSource.sensor => 'sensor automatyczny',
+      ReadingSource.manual => 'test ręczny',
+      ReadingSource.testStrip => 'pasek testowy (orientacyjny)',
+    };
+
+    final freshnessLabel = isStale
+        ? 'Dane nieaktualne ($ageText • $sourceText)'
+        : 'Świeży pomiar ($ageText • $sourceText)';
+
+    basis.add(
+      'Ostatni wpis: $ageText ($sourceText), historia: ${readings.length} pomiarów',
+    );
+    basis.add(
+      'Kontekst zbiornika: ${aquarium.volumeLiters.round()} L, '
+      '${inhabitants.isEmpty ? "brak zdefiniowanej obsady" : "${inhabitants.length} gatunków w obsadzie"}',
+    );
+
+    if (isStale) {
+      missing.add(
+        'Ostatni odczyt ma ponad ${isSensor ? "6 godzin" : "3 dni"} — nie traktuj go jako bieżącego stanu wody.',
+      );
+    }
+    if (latest.source == ReadingSource.testStrip) {
+      missing.add(
+        'Ostatni pomiar pochodzi z paska testowego — przy niepokojącym wyniku zweryfikuj go dokładniejszym testem kropelkowym.',
+      );
+    }
+    if (inhabitants.isEmpty) {
+      missing.add(
+        'Brak wpisanej obsady — wyświetlane zakresy są ogólne, a nie dopasowane do konkretnych gatunków.',
+      );
+    }
+    if (readings.length < 2) {
+      missing.add(
+        'Tylko 1 zapisany pomiar — brak historii do oceny kierunku zmian (trendu).',
+      );
+    }
+    final hasRecentWc = contextLogs.any(
+      (c) =>
+          c.category == ContextCategory.waterChange &&
+          clock.difference(c.timestamp).inDays <= 14,
+    );
+    if (!hasRecentWc) {
+      missing.add(
+        'Brak wpisu o podmianie wody z ostatnich 14 dni w dzienniku kontekstu.',
+      );
+    }
+
+    return WaterReadingContextReport(
+      isStale: isStale,
+      freshnessLabelPl: freshnessLabel,
+      dataBasisPl: basis,
+      missingContextPl: missing,
+      cautionNotePl:
+          'Pojedynczy niepokojący wynik może wynikać z błędu testu, przeterminowanego odczynnika lub pomylenia jednostek. '
+          'Zanim podejmiesz radykalne kroki, powtórz pomiar i porównaj go z zachowaniem ryb.',
+    );
+  }
   /// Calculates the intersection of ideal ranges across all inhabitants in the tank.
   /// If inhabitants have incompatible ranges, returns the midpoint fallback and flags conflicts.
   static DynamicWaterThresholds calculateDynamicThresholds({

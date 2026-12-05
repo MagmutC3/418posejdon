@@ -36,6 +36,8 @@ class AquariumsTable extends Table {
   TextColumn get cameraSourceMode => text()();
   TextColumn get rtspUrl => text().nullable()();
   BoolColumn get is24x7MonitoringEnabled => boolean()();
+  BoolColumn get closerMonitoringEnabled =>
+      boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime()();
 
   @override
@@ -227,6 +229,23 @@ class AlertNotificationsTable extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+class CareRemindersTable extends Table {
+  TextColumn get id => text()();
+  TextColumn get aquariumId => text()();
+  TextColumn get titlePl => text()();
+  TextColumn get notesPl => text().withDefault(const Constant(''))();
+  TextColumn get category => text()();
+  IntColumn get intervalDays => integer()();
+  DateTimeColumn get nextDueAt => dateTime()();
+  DateTimeColumn get lastCompletedAt => dateTime().nullable()();
+  DateTimeColumn get snoozedUntil => dateTime().nullable()();
+  BoolColumn get isEnabled => boolean().withDefault(const Constant(true))();
+  TextColumn get contextCheckHintPl => text().withDefault(const Constant(''))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 // ---------------------------------------------------------------------------
 // Database Definition & Domain Mapping Operations
 // ---------------------------------------------------------------------------
@@ -244,6 +263,7 @@ class AlertNotificationsTable extends Table {
     SensorTodoItemsTable,
     UserContextLogsTable,
     AlertNotificationsTable,
+    CareRemindersTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -252,7 +272,20 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.inMemory() => AppDatabase(NativeDatabase.memory());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.addColumn(
+              aquariumsTable,
+              aquariumsTable.closerMonitoringEnabled,
+            );
+            await m.createTable(careRemindersTable);
+          }
+        },
+      );
 
   static LazyDatabase _openConnection() {
     return LazyDatabase(() async {
@@ -284,6 +317,7 @@ class AppDatabase extends _$AppDatabase {
   /// Resets all user/tank data cleanly back to the initial seeded demo state.
   Future<void> resetDemoData() async {
     await transaction(() async {
+      await delete(careRemindersTable).go();
       await delete(alertNotificationsTable).go();
       await delete(userContextLogsTable).go();
       await delete(sensorTodoItemsTable).go();
@@ -351,6 +385,12 @@ class AppDatabase extends _$AppDatabase {
             .map(_notificationToCompanion)
             .toList(),
       );
+      b.insertAll(
+        careRemindersTable,
+        SeedData.buildStarterCareReminders(now)
+            .map(_careReminderToCompanion)
+            .toList(),
+      );
     });
   }
 
@@ -368,6 +408,9 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteAquariumCascade(String aquariumId) async {
     await transaction(() async {
+      await (delete(careRemindersTable)
+            ..where((t) => t.aquariumId.equals(aquariumId)))
+          .go();
       await (delete(tankInhabitantsTable)
             ..where((t) => t.aquariumId.equals(aquariumId)))
           .go();
@@ -439,6 +482,26 @@ class AppDatabase extends _$AppDatabase {
   Future<void> insertWaterReading(WaterReading reading) =>
       into(waterReadingsTable)
           .insertOnConflictUpdate(_waterReadingToCompanion(reading));
+
+  Future<void> deleteWaterReading(String id) =>
+      (delete(waterReadingsTable)..where((t) => t.id.equals(id))).go();
+
+  // ---------------- Care Reminders (Story 4) ----------------
+
+  Future<List<CareReminder>> getCareReminders(String aquariumId) async {
+    final rows = await (select(careRemindersTable)
+          ..where((t) => t.aquariumId.equals(aquariumId))
+          ..orderBy([(t) => OrderingTerm.asc(t.nextDueAt)]))
+        .get();
+    return rows.map(_careReminderFromRow).toList();
+  }
+
+  Future<void> upsertCareReminder(CareReminder reminder) =>
+      into(careRemindersTable)
+          .insertOnConflictUpdate(_careReminderToCompanion(reminder));
+
+  Future<void> deleteCareReminder(String id) =>
+      (delete(careRemindersTable)..where((t) => t.id.equals(id))).go();
 
   // ---------------- Video Events ----------------
 
@@ -540,6 +603,9 @@ class AppDatabase extends _$AppDatabase {
       into(alertNotificationsTable)
           .insertOnConflictUpdate(_notificationToCompanion(alert));
 
+  Future<void> deleteNotification(String id) =>
+      (delete(alertNotificationsTable)..where((t) => t.id.equals(id))).go();
+
   // ---------------------------------------------------------------------------
   // Row <-> Domain Mappers
   // ---------------------------------------------------------------------------
@@ -566,6 +632,7 @@ class AppDatabase extends _$AppDatabase {
         cameraSourceMode: Value(a.cameraSourceMode.name),
         rtspUrl: Value(a.rtspUrl),
         is24x7MonitoringEnabled: Value(a.is24x7MonitoringEnabled),
+        closerMonitoringEnabled: Value(a.closerMonitoringEnabled),
         createdAt: Value(a.createdAt),
       );
 
@@ -590,7 +657,37 @@ class AppDatabase extends _$AppDatabase {
         cameraSourceMode: CameraSourceMode.values.byName(r.cameraSourceMode),
         rtspUrl: r.rtspUrl,
         is24x7MonitoringEnabled: r.is24x7MonitoringEnabled,
+        closerMonitoringEnabled: r.closerMonitoringEnabled,
         createdAt: r.createdAt,
+      );
+
+  CareRemindersTableCompanion _careReminderToCompanion(CareReminder c) =>
+      CareRemindersTableCompanion(
+        id: Value(c.id),
+        aquariumId: Value(c.aquariumId),
+        titlePl: Value(c.titlePl),
+        notesPl: Value(c.notesPl),
+        category: Value(c.category.name),
+        intervalDays: Value(c.intervalDays),
+        nextDueAt: Value(c.nextDueAt),
+        lastCompletedAt: Value(c.lastCompletedAt),
+        snoozedUntil: Value(c.snoozedUntil),
+        isEnabled: Value(c.isEnabled),
+        contextCheckHintPl: Value(c.contextCheckHintPl),
+      );
+
+  CareReminder _careReminderFromRow(CareRemindersTableData r) => CareReminder(
+        id: r.id,
+        aquariumId: r.aquariumId,
+        titlePl: r.titlePl,
+        notesPl: r.notesPl,
+        category: CareReminderCategory.values.byName(r.category),
+        intervalDays: r.intervalDays,
+        nextDueAt: r.nextDueAt,
+        lastCompletedAt: r.lastCompletedAt,
+        snoozedUntil: r.snoozedUntil,
+        isEnabled: r.isEnabled,
+        contextCheckHintPl: r.contextCheckHintPl,
       );
 
   FishSpeciesTableCompanion _speciesToCompanion(FishSpecies s) =>

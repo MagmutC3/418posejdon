@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../features/advisor/advisor_screen.dart';
 import '../../features/aquariums/aquariums_screen.dart';
 import '../../features/aquariums/backend_settings_screen.dart';
+import '../../features/aquariums/beginner_setup_assistant_screen.dart';
 import '../../features/aquariums/tank_wizard_screen.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/demo_simulator/demo_simulator_sheet.dart';
@@ -86,6 +87,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/aquariums/new',
         builder: (context, state) => const TankWizardScreen(),
+      ),
+      GoRoute(
+        path: '/aquariums/assistant',
+        builder: (context, state) => const BeginnerSetupAssistantScreen(),
       ),
     ],
   );

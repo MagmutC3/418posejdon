@@ -10,17 +10,19 @@ import '../../core/localization/app_strings.dart';
 import '../../core/state/app_providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../care_reminders/care_reminders_panel.dart';
 import '../sensors/sensor_todo_panel.dart';
 import '../sensors/sensors_panel.dart';
 
 const _uuid = Uuid();
 
-enum WaterSensorsSegment { water, sensors, todo }
+enum WaterSensorsSegment { water, care, sensors, todo }
 
 enum _TimeRange { h24, d7, d30 }
 
-/// Tab 3 ("Woda i Sensory"): Segmented container for Water Parameters Analysis (Feature 4),
-/// Live Sensors Telemetry (Feature 9A), and Interactive Sensor To-Do Checklist (Feature 9B).
+/// Tab 3 ("Woda i Sensory"): Segmented container for Water Parameters Analysis (Feature 4 + Story 3),
+/// Routine Care Reminders (Story 4), Live Sensors Telemetry (Feature 9A + Story 6),
+/// and Interactive Sensor To-Do Checklist (Feature 9B).
 class WaterParametersScreen extends ConsumerStatefulWidget {
   const WaterParametersScreen({super.key, this.initialSegment});
 
@@ -52,6 +54,7 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
   }
 
   WaterSensorsSegment _parseSegment(String? raw) => switch (raw) {
+        'care' => WaterSensorsSegment.care,
         'sensors' => WaterSensorsSegment.sensors,
         'todo' => WaterSensorsSegment.todo,
         _ => WaterSensorsSegment.water,
@@ -73,18 +76,32 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             SegmentedButton<WaterSensorsSegment>(
-              segments: const [
-                ButtonSegment(
+              showSelectedIcon: false,
+              style: const ButtonStyle(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              segments: [
+                const ButtonSegment(
                   value: WaterSensorsSegment.water,
-                  label: Text(AppStrings.segWaterParams),
+                  label: Text('Woda', overflow: TextOverflow.ellipsis),
                 ),
                 ButtonSegment(
+                  value: WaterSensorsSegment.care,
+                  label: Text(
+                    bundle.missedRemindersCount > 0
+                        ? 'Opieka (${bundle.missedRemindersCount})'
+                        : 'Opieka',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const ButtonSegment(
                   value: WaterSensorsSegment.sensors,
-                  label: Text(AppStrings.segSensors),
+                  label: Text('Sensory', overflow: TextOverflow.ellipsis),
                 ),
-                ButtonSegment(
+                const ButtonSegment(
                   value: WaterSensorsSegment.todo,
-                  label: Text(AppStrings.segSensorTodo),
+                  label: Text('To-Do', overflow: TextOverflow.ellipsis),
                 ),
               ],
               selected: {_segment},
@@ -93,6 +110,7 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
             const SizedBox(height: 14),
             switch (_segment) {
               WaterSensorsSegment.water => _buildWaterPanel(context, bundle),
+              WaterSensorsSegment.care => CareRemindersPanel(bundle: bundle),
               WaterSensorsSegment.sensors => SensorsPanel(bundle: bundle),
               WaterSensorsSegment.todo => SensorTodoPanel(bundle: bundle),
             },
@@ -104,6 +122,7 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
 
   Widget _buildWaterPanel(BuildContext context, TankBundle bundle) {
     final latest = bundle.latestWater;
+    final ctxReport = bundle.waterContextReport;
     final evals = latest == null
         ? const <ParameterEvaluation>[]
         : WaterSafetyAnalyzer.evaluateReading(
@@ -123,6 +142,7 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
         .toList();
     final chartReadings =
         filteredReadings.isEmpty ? bundle.waterReadings : filteredReadings;
+    final recentHistory = bundle.waterReadings.reversed.take(5).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,6 +164,90 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
               label: const Text('Skanuj pasek'),
             ),
           ],
+        ),
+        const SizedBox(height: 12),
+
+        // Story 3 (Sam): Freshness, Provenance & Missing Context Card
+        GlassCard(
+          borderColor: ctxReport.isStale
+              ? AppColors.warning.withValues(alpha: 0.75)
+              : AppColors.healthy.withValues(alpha: 0.45),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Icon(
+                    ctxReport.isStale
+                        ? Icons.schedule_rounded
+                        : Icons.verified_outlined,
+                    size: 18,
+                    color: ctxReport.isStale
+                        ? AppColors.warning
+                        : AppColors.healthy,
+                  ),
+                  const Text(
+                    'Świeżość i kontekst pomiarów',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  ),
+                  StatusBadge(
+                    label: ctxReport.isStale ? 'Dane nieaktualne' : 'Aktualne',
+                    color: ctxReport.isStale
+                        ? AppColors.warning
+                        : AppColors.healthy,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                ctxReport.freshnessLabelPl,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              if (ctxReport.dataBasisPl.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                const Text(
+                  'Podstawa interpretacji:',
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                ),
+                ...ctxReport.dataBasisPl.map(
+                  (b) => Text(
+                    '• $b',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+              ],
+              if (ctxReport.missingContextPl.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                const Text(
+                  'Brakujący kontekst / luki w danych:',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.warning,
+                  ),
+                ),
+                ...ctxReport.missingContextPl.map(
+                  (m) => Text(
+                    '⚠ $m',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppColors.warning,
+                        ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 6),
+              Text(
+                ctxReport.cautionNotePl,
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 12),
 
@@ -216,7 +320,7 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
                   ),
                   SegmentedButton<_TimeRange>(
                     showSelectedIcon: false,
-                    style: ButtonStyle(
+                    style: const ButtonStyle(
                       visualDensity: VisualDensity.compact,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
@@ -317,6 +421,84 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
             ),
           );
         }),
+
+        // Story 3 (Sam): Editable Measurement History
+        if (recentHistory.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          const SectionHeader(title: 'Ostatnie pomiary (Edytuj / Popraw)'),
+          const SizedBox(height: 8),
+          ...recentHistory.map((r) {
+            final srcLabel = switch (r.source) {
+              ReadingSource.manual => 'Ręczny',
+              ReadingSource.sensor => 'Sensor',
+              ReadingSource.testStrip => 'Pasek',
+            };
+            final stamp =
+                '${r.recordedAt.day.toString().padLeft(2, '0')}.${r.recordedAt.month.toString().padLeft(2, '0')} '
+                '${r.recordedAt.hour.toString().padLeft(2, '0')}:${r.recordedAt.minute.toString().padLeft(2, '0')}';
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: GlassCard(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '$stamp • $srcLabel (${formatTimeAgoPl(r.recordedAt)})',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Temp ${r.tempC.toStringAsFixed(1)}°C • pH ${r.ph.toStringAsFixed(1)} • '
+                            'NH₃ ${r.nh3MgL.toStringAsFixed(2)} • NO₂⁻ ${r.no2MgL.toStringAsFixed(2)} • '
+                            'NO₃⁻ ${r.no3MgL.toStringAsFixed(0)} mg/L',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Popraw pomiar',
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      onPressed: () => _showManualMeasurementSheet(
+                        context,
+                        bundle,
+                        existing: r,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Usuń pomiar',
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        size: 18,
+                        color: AppColors.critical,
+                      ),
+                      onPressed: () async {
+                        await ref
+                            .read(appActionsProvider)
+                            .deleteWaterReading(r.id);
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Usunięto wpis pomiaru wody.'),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
       ],
     );
   }
@@ -370,7 +552,8 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
       _ => (0.0, thresholds.warningNo3MgL),
     };
 
-    final chartMinY = ((minV < safeMin ? minV : safeMin) - 1).clamp(0.0, double.infinity);
+    final chartMinY =
+        ((minV < safeMin ? minV : safeMin) - 1).clamp(0.0, double.infinity);
     final chartMaxY = (maxV > safeMax ? maxV : safeMax) + (maxV > 50 ? 25 : 2);
 
     return LineChart(
@@ -431,9 +614,12 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
 
   Future<void> _showManualMeasurementSheet(
     BuildContext context,
-    TankBundle bundle,
-  ) async {
-    final base = bundle.latestWater;
+    TankBundle bundle, {
+    WaterReading? existing,
+  }) async {
+    final base = existing ?? bundle.latestWater;
+    var selectedDateTime = existing?.recordedAt ?? DateTime.now();
+
     final tempCtrl = TextEditingController(
       text: (base?.tempC ?? 24.5).toStringAsFixed(1),
     );
@@ -463,126 +649,188 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          4,
-          16,
-          MediaQuery.of(ctx).viewInsets.bottom + 20,
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Dodaj pomiar ręczny (testy kropelkowe)',
-                style: Theme.of(ctx)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 12),
-              Row(
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final stamp =
+              '${selectedDateTime.day.toString().padLeft(2, '0')}.${selectedDateTime.month.toString().padLeft(2, '0')}.${selectedDateTime.year} '
+              '${selectedDateTime.hour.toString().padLeft(2, '0')}:${selectedDateTime.minute.toString().padLeft(2, '0')}';
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              4,
+              16,
+              MediaQuery.of(ctx).viewInsets.bottom + 20,
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller: tempCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'Temp (°C)'),
-                    ),
+                  Text(
+                    existing != null
+                        ? 'Popraw zapisany pomiar wody'
+                        : 'Dodaj pomiar ręczny (z jednostkami i czasem)',
+                    style: Theme.of(ctx)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: phCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'pH'),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const Icon(Icons.access_time_rounded,
+                          size: 16, color: AppColors.primaryTeal),
+                      Text(
+                        'Czas pomiaru: $stamp',
+                        style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      TextButton(
+                        onPressed: () async {
+                          final pickedDate = await showDatePicker(
+                            context: ctx,
+                            initialDate: selectedDateTime,
+                            firstDate:
+                                DateTime.now().subtract(const Duration(days: 365)),
+                            lastDate: DateTime.now(),
+                          );
+                          if (pickedDate == null || !ctx.mounted) return;
+                          final pickedTime = await showTimePicker(
+                            context: ctx,
+                            initialTime: TimeOfDay.fromDateTime(selectedDateTime),
+                          );
+                          if (pickedTime == null) return;
+                          setModalState(() {
+                            selectedDateTime = DateTime(
+                              pickedDate.year,
+                              pickedDate.month,
+                              pickedDate.day,
+                              pickedTime.hour,
+                              pickedTime.minute,
+                            );
+                          });
+                        },
+                        child: const Text('Zmień datę/godzinę'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: tempCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration:
+                              const InputDecoration(labelText: 'Temp (°C)'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: phCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration: const InputDecoration(labelText: 'pH'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: nh3Ctrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration: const InputDecoration(
+                              labelText: 'NH₃/NH₄⁺ (mg/L)'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: no2Ctrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration:
+                              const InputDecoration(labelText: 'NO₂⁻ (mg/L)'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: no3Ctrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration:
+                              const InputDecoration(labelText: 'NO₃⁻ (mg/L)'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: tdsCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration:
+                              const InputDecoration(labelText: 'TDS (ppm)'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: ghCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration:
+                              const InputDecoration(labelText: 'GH (°dGH)'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: khCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true),
+                          decoration:
+                              const InputDecoration(labelText: 'KH (°dKH)'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: () => Navigator.of(ctx).pop(true),
+                      icon: const Icon(Icons.save_rounded),
+                      label: Text(
+                        existing != null
+                            ? 'Zapisz poprawkę pomiaru'
+                            : 'Zapisz pomiar i przeanalizuj',
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: nh3Ctrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration:
-                          const InputDecoration(labelText: 'NH₃/NH₄⁺ (mg/L)'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: no2Ctrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'NO₂⁻ (mg/L)'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: no3Ctrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'NO₃⁻ (mg/L)'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: tdsCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'TDS (ppm)'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: ghCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'GH (°dGH)'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      controller: khCtrl,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true),
-                      decoration: const InputDecoration(labelText: 'KH (°dKH)'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => Navigator.of(ctx).pop(true),
-                  icon: const Icon(Icons.save_rounded),
-                  label: const Text('Zapisz pomiar i przeanalizuj AI'),
-                ),
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
 
@@ -590,29 +838,37 @@ class _WaterParametersScreenState extends ConsumerState<WaterParametersScreen> {
     double parse(TextEditingController c, double fallback) =>
         double.tryParse(c.text.replaceAll(',', '.')) ?? fallback;
 
-    await ref.read(appActionsProvider).addWaterReading(
-          WaterReading(
-            id: 'wr_${_uuid.v4()}',
-            aquariumId: bundle.aquarium.id,
-            recordedAt: DateTime.now(),
-            source: ReadingSource.manual,
-            tempC: parse(tempCtrl, base?.tempC ?? 24.5),
-            ph: parse(phCtrl, base?.ph ?? 7.0),
-            nh3MgL: parse(nh3Ctrl, 0.0),
-            no2MgL: parse(no2Ctrl, 0.0),
-            no3MgL: parse(no3Ctrl, base?.no3MgL ?? 15.0),
-            ghDgh: parse(ghCtrl, base?.ghDgh ?? 7.0),
-            khDkh: parse(khCtrl, base?.khDkh ?? 4.0),
-            tdsPpm: parse(tdsCtrl, base?.tdsPpm ?? 220.0),
-            salinityPpt: base?.salinityPpt ?? 0.0,
-            dissolvedO2MgL: base?.dissolvedO2MgL ?? 7.5,
-            co2Ppm: base?.co2Ppm ?? 15.0,
-          ),
-        );
+    final reading = WaterReading(
+      id: existing?.id ?? 'wr_${_uuid.v4()}',
+      aquariumId: bundle.aquarium.id,
+      recordedAt: selectedDateTime,
+      source: existing?.source ?? ReadingSource.manual,
+      tempC: parse(tempCtrl, base?.tempC ?? 24.5),
+      ph: parse(phCtrl, base?.ph ?? 7.0),
+      nh3MgL: parse(nh3Ctrl, 0.0),
+      no2MgL: parse(no2Ctrl, 0.0),
+      no3MgL: parse(no3Ctrl, base?.no3MgL ?? 15.0),
+      ghDgh: parse(ghCtrl, base?.ghDgh ?? 7.0),
+      khDkh: parse(khCtrl, base?.khDkh ?? 4.0),
+      tdsPpm: parse(tdsCtrl, base?.tdsPpm ?? 220.0),
+      salinityPpt: base?.salinityPpt ?? 0.0,
+      dissolvedO2MgL: base?.dissolvedO2MgL ?? 7.5,
+      co2Ppm: base?.co2Ppm ?? 15.0,
+    );
+
+    if (existing != null) {
+      await ref.read(appActionsProvider).updateWaterReading(reading);
+    } else {
+      await ref.read(appActionsProvider).addWaterReading(reading);
+    }
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Zapisano nowy pomiar wody i zaktualizowano analizę.'),
+        SnackBar(
+          content: Text(
+            existing != null
+                ? 'Zaktualizowano zapisany pomiar wody.'
+                : 'Zapisano nowy pomiar wody i zaktualizowano analizę.',
+          ),
         ),
       );
     }

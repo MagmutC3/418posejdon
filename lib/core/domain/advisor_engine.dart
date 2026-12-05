@@ -69,41 +69,41 @@ abstract final class CorrelatedAdvisorEngine {
       aquariumId: aquarium.id,
       createdAt: now,
       titlePl: isNh3
-          ? 'Alarm: Skok amoniaku (NH₃: ${reading.nh3MgL.toStringAsFixed(2)} mg/L) — przeciążenie cyklu azotowego'
-          : 'Alarm: Toksyczne azotyny (NO₂⁻: ${reading.no2MgL.toStringAsFixed(2)} mg/L) — mini-cykl',
+          ? 'Niepokojący odczyt NH₃ (${reading.nh3MgL.toStringAsFixed(2)} mg/L) — wymaga pilnej weryfikacji'
+          : 'Niepokojący odczyt NO₂⁻ (${reading.no2MgL.toStringAsFixed(2)} mg/L) — wymaga pilnej weryfikacji',
       severity: AlertSeverity.critical,
       correlatedTriggers: triggers,
       rootCauseExplanationPl:
-          'Wykryto gwałtowny wzrost toksycznych związków azotu w akwarium ${aquarium.volumeLiters.toStringAsFixed(0)} L. '
-          'Przyczyną jest najczęściej zachwianie równowagi biologicznej (dojrzewanie, płukanie filtra w kranówce, '
-          'przekarmienie lub nagłe zwiększenie obsady). Natychmiastowa podmiana wody ratuje ryby przed zatruciem.',
+          'Zarejestrowano wysoki wynik związków azotu dla zbiornika ${aquarium.volumeLiters.toStringAsFixed(0)} L. '
+          'Pojedynczy pomiar nie przesądza jeszcze o przyczynie (może to być błąd testu lub wczesne przeciążenie cyklu azotowego). '
+          'Najpierw zweryfikuj wynik, a w razie potwierdzenia rozważ bezpieczną podmianę wody.',
       suggestedWaterChangePct: changePct,
       suggestedWaterChangeLiters: liters,
       steps: [
         ActionStep(
+          id: '${id}_s0',
+          instructionPl:
+              'Najpierw powtórz test (sprawdź jednostki mg/L, datę ważności odczynnika) i porównaj wynik z zachowaniem ryb.',
+        ),
+        ActionStep(
           id: '${id}_s1',
           instructionPl:
-              'Natychmiast podmień ${changePct.toStringAsFixed(0)}% wody (${liters.toStringAsFixed(0)} L) na odstaną/uzdatnioną wodę o temperaturze ${reading.tempC.toStringAsFixed(1)}°C.',
+              'Jeśli wynik się potwierdzi: podmień ${changePct.toStringAsFixed(0)}% wody (${liters.toStringAsFixed(0)} L) na uzdatnioną wodę o zbliżonej temperaturze (${reading.tempC.toStringAsFixed(1)}°C).',
         ),
         ActionStep(
           id: '${id}_s2',
           instructionPl:
-              'Podaj uzdatniacz wiążący amoniak/azotyny (np. Seachem Prime) oraz dawkę żywych bakterii nitryfikacyjnych.',
+              'Zwiększ napowietrzanie (ruch tafli wody) i wstrzymaj karmienie na 24–48 godzin do czasu ustabilizowania wyników.',
         ),
         ActionStep(
           id: '${id}_s3',
           instructionPl:
-              'Wstrzymaj karmienie na 48 godzin i maksymalnie zwiększ napowietrzanie (ruch tafli wody).',
-        ),
-        ActionStep(
-          id: '${id}_s4',
-          instructionPl:
-              'Powtórz test kropelkowy NH₃/NH₄⁺ i NO₂⁻ po 12 godzinach; jeśli poziom > 0.1 mg/L, wykonaj kolejną podmianę 30%.',
+              'Sprawdź pracę filtra (nie płucz wkładów biologicznych w kranówce) i powtórz pomiar po 12 godzinach.',
         ),
       ],
       safetyWarningsPl: const [
-        'Nie czyść wkładów biologicznych filtra — to właśnie tam mieszkają bakterie usuwające amoniak.',
-        'Wyłącz ewentualne nawożenie azotem do czasu pełnej stabilizacji cyklu azotowego.',
+        'Nie wyciągaj ostatecznej diagnozy z jednego pomiaru — zawsze potwierdź niepokojący wynik drugim testem.',
+        'Nie czyść wkładów biologicznych filtra w chlorowanej wodzie kranowej.',
       ],
       followUpQuestions: const [
         ContextQuestion(
@@ -126,8 +126,9 @@ abstract final class CorrelatedAdvisorEngine {
     );
   }
 
-  /// Generates a correlated treatment plan for a video-detected disease,
-  /// automatically checking for shrimp/snails and scaleless fish to add critical safety warnings!
+  /// Story 1 (Ernest): Generates a cautious, evidence-first investigation guide for a possible
+  /// visual health concern — distinguishes possibility from diagnosis, communicates uncertainty,
+  /// and NEVER prescribes medication or dosing based only on camera analysis.
   static AdvisorRecommendation buildDiseaseTreatmentPlan({
     required String id,
     required Aquarium aquarium,
@@ -145,77 +146,56 @@ abstract final class CorrelatedAdvisorEngine {
     final liters30 = calculateWaterChangeLiters(aquarium.volumeLiters, 30);
 
     final safetyWarnings = <String>[
+      'Posejdon nie stawia diagnozy weterynaryjnej ani nie przepisuje leków czy dawek na podstawie samej analizy obrazu z kamery.',
       if (hasInverts)
-        'UWAGA BEZKRĘGOWCE: W zbiorniku żyją krewetki lub ślimaki — NIE stosuj preparatów z miedzią (Cu) ani zieleni malachitowej w pełnej dawce! Rozważ leczenie chorych ryb w zbiorniku szpitalnym.',
+        'UWAGA BEZKRĘGOWCE: W zbiorniku żyją krewetki lub ślimaki — jeśli lekarz weterynarii zaleci terapię, pamiętaj o wysokiej wrażliwości bezkręgowców na miedź (Cu) i niektóre preparaty!',
       if (hasScaleless)
-        'UWAGA RYBY DENNE / BEZŁUSKIE (kiryski, bocje, otoski): stosuj połowę dawki leków lub preparaty łagodne i unikaj soli kuchennej w zbiorniku głównym.',
-      'Przed podaniem leku wyjmij z filtra węgiel aktywny, Purigen i wyłącz lampę UV.',
+        'UWAGA RYBY DENNE / BEZŁUSKIE (kiryski, bocje, otoski): poinformuj specjalistę o ich obecności przed ewentualnym stosowaniem jakichkolwiek preparatów.',
     ];
 
     final triggers = <String>[
-      'Wideo AI: wykryto ${_diseaseTitle(disease)} (${(confidence * 100).round()}%)',
+      'Możliwa obserwacja wizualna (nie diagnoza): ${_diseaseTitle(disease)} — pewność kamery ${(confidence * 100).round()}%',
       if (latestBehavior != null && latestBehavior.flashingEventsCount > 0)
-        'Zachowanie: ocieranie się o podłoże i dekoracje (${latestBehavior.flashingEventsCount}×)',
+        'Zaobserwowane zachowanie: ocieranie się o podłoże/dekoracje (${latestBehavior.flashingEventsCount}×)',
       if (latestWater != null)
-        'Temperatura wody: ${latestWater.tempC.toStringAsFixed(1)}°C, NO₃⁻: ${latestWater.no3MgL.toStringAsFixed(0)} mg/L',
+        'Ostatnie parametry wody: Temp ${latestWater.tempC.toStringAsFixed(1)}°C, NO₃⁻ ${latestWater.no3MgL.toStringAsFixed(0)} mg/L',
     ];
 
-    final maxSafeTemp = _maxSafeTemperature(inhabitants, speciesById);
-    final targetIchTemp = maxSafeTemp >= 28 ? 28.0 : maxSafeTemp;
-
-    final steps = disease == DiseaseFlag.ich
-        ? [
-            ActionStep(
-              id: '${id}_s1',
-              instructionPl:
-                  'Wykonaj podmianę 30% wody (${liters30.toStringAsFixed(0)} L) z dokładnym odmuleniem dna, aby usunąć cysty pasożyta.',
-            ),
-            ActionStep(
-              id: '${id}_s2',
-              instructionPl:
-                  'Stopniowo podnoś temperaturę o max. 1°C/dobę do ${targetIchTemp.toStringAsFixed(1)}°C (bezpieczny limit Twojej obsady) i uruchom silne napowietrzanie.',
-            ),
-            ActionStep(
-              id: '${id}_s3',
-              instructionPl: hasInverts
-                  ? 'Przenieś chore ryby do zbiornika kwarantannowego / szpitalnego LUB zastosuj preparat bezpieczny dla krewetek i ślimaków (bez miedzi).'
-                  : 'Zastosuj dedykowany preparat przeciwko ospie rybiej (Ich) zgodnie z dawkowaniem producenta.',
-            ),
-            ActionStep(
-              id: '${id}_s4',
-              instructionPl:
-                  'Kontynuuj kurację przez 3 dni po całkowitym zniknięciu białych punktów na podglądzie Wideo 24/7.',
-            ),
-          ]
-        : [
-            ActionStep(
-              id: '${id}_s1',
-              instructionPl:
-                  'Wykonaj podmianę 30% wody (${liters30.toStringAsFixed(0)} L) i sprawdź NH₃/NO₂⁻/NO₃⁻.',
-            ),
-            ActionStep(
-              id: '${id}_s2',
-              instructionPl:
-                  'Rozważ izolację chorej ryby w zbiorniku szpitalnym z mocnym napowietrzaniem.',
-            ),
-            ActionStep(
-              id: '${id}_s3',
-              instructionPl: hasInverts
-                  ? 'Zastosuj preparat naturalny (liście ketapangu, garbniki) lub kurację w zbiorniku szpitalnym bez krewetek.'
-                  : 'Wdróż ukierunkowany preparat na ${_diseaseTitle(disease).toLowerCase()} po wyjęciu węgla z filtra.',
-            ),
-          ];
+    final steps = [
+      ActionStep(
+        id: '${id}_s1',
+        instructionPl:
+            'Obejrzyj rybę bezpośrednio z bliska w dobrym świetle (bez odbić szyby), aby zweryfikować, czy obserwacja z kamery (${(confidence * 100).round()}%) nie jest fałszywym alarmem.',
+      ),
+      ActionStep(
+        id: '${id}_s2',
+        instructionPl:
+            'Zmierz kluczowe parametry wody (temperatura, pH, NH₃/NH₄⁺, NO₂⁻, NO₃⁻) — stres wodny często imituje lub wywołuje zmiany skórne.',
+      ),
+      ActionStep(
+        id: '${id}_s3',
+        instructionPl:
+            'Jeśli woda wymaga odświeżenia, rozważ ostrożną podmianę do 30% (${liters30.toStringAsFixed(0)} L) o identycznej temperaturze oraz zapewnij dobre napowietrzanie.',
+      ),
+      ActionStep(
+        id: '${id}_s4',
+        instructionPl:
+            'Jeśli potwierdzisz niepokojące objawy na żywo, skonsultuj się z wykwalifikowanym lekarzem weterynarii specjalizującym się w rybach (ichtiopatologiem) przed podaniem jakichkolwiek leków.',
+      ),
+    ];
 
     return AdvisorRecommendation(
       id: id,
       aquariumId: aquarium.id,
       createdAt: now,
-      titlePl: 'Plan leczenia AI: ${_diseaseTitle(disease)}',
+      titlePl: 'Możliwy problem zdrowotny (${(confidence * 100).round()}%): ${_diseaseTitle(disease)} — do weryfikacji',
       severity: AlertSeverity.critical,
       correlatedTriggers: triggers,
       rootCauseExplanationPl:
-          'System Wideo AI wykrył wizualne objawy choroby ${_diseaseTitle(disease)} z pewnością ${(confidence * 100).round()}%. '
-          'Plan uwzględnia litraż zbiornika (${aquarium.volumeLiters.toStringAsFixed(0)} L) oraz wrażliwość obecnej obsady.',
+          'Kamera wychwyciła wzorzec wizualny mogący odpowiadać: ${_diseaseTitle(disease)} '
+          '(pewność ${(confidence * 100).round()}% — obraz z kamery bywa niejednoznaczny i nie zastępuje diagnozy). '
+          'Sprawdź rybę osobiście, zweryfikuj parametry wody (${aquarium.volumeLiters.toStringAsFixed(0)} L) '
+          'i w razie potwierdzenia skonsultuj postępowanie ze specjalistą.',
       suggestedWaterChangePct: 30,
       suggestedWaterChangeLiters: liters30,
       steps: steps,
@@ -223,8 +203,8 @@ abstract final class CorrelatedAdvisorEngine {
       followUpQuestions: const [
         ContextQuestion(
           id: 'q_dis_1',
-          questionPl: 'Czy objawy widać na jednej rybie, czy na kilku osobnikach?',
-          optionsPl: ['Jedna ryba', 'Kilka ryb'],
+          questionPl: 'Czy potwierdzasz te objawy gołym okiem na jednej rybie, czy na kilku?',
+          optionsPl: ['Jedna ryba', 'Kilka ryb', 'Fałszywy alarm'],
         ),
         ContextQuestion(
           id: 'q_dis_2',
@@ -330,9 +310,16 @@ abstract final class CorrelatedAdvisorEngine {
           ),
         );
       }
+    } else if (questionId == 'q_dis_1' && selectedOptionPl == 'Fałszywy alarm') {
+      return recommendation.copyWith(
+        followUpQuestions: updatedQuestions,
+        status: RecommendationStatus.resolved,
+        rootCauseExplanationPl:
+            '${recommendation.rootCauseExplanationPl} [Oznaczono przez właściciela jako fałszywy alarm po obejrzeniu ryby na żywo.]',
+      );
     } else if (questionId == 'q_dis_1' && selectedOptionPl == 'Jedna ryba') {
       extraNote =
-          ' [Doprecyzowano: przy pojedynczym chorym osobniku przenieś go natychmiast do zbiornika szpitalnego, aby ochronić resztę obsady.]';
+          ' [Doprecyzowano: przy pojedynczym osobniku z objawami obserwuj go uważnie i skonsultuj z weterynarzem zasadność izolacji w zbiorniku kwarantannowym.]';
     } else if (questionId == 'q_t2_1' && selectedOptionPl == 'Tak') {
       extraNote =
           ' [Doprecyzowano: niedawne dodanie nowych ryb zwiększa ryzyko zawleczenia pasożytów — bacznie obserwuj skórę i płetwy na Wideo 24/7 przez 14 dni.]';
@@ -348,21 +335,6 @@ abstract final class CorrelatedAdvisorEngine {
           ? recommendation.rootCauseExplanationPl
           : '${recommendation.rootCauseExplanationPl}$extraNote',
     );
-  }
-
-  static double _maxSafeTemperature(
-    List<TankInhabitant> inhabitants,
-    Map<String, FishSpecies> speciesById,
-  ) {
-    final maxTemps = inhabitants
-        .where((i) => i.quantity > 0)
-        .map((i) => speciesById[i.speciesId]?.tempMaxC)
-        .whereType<double>()
-        .toList();
-    if (maxTemps.isEmpty) return 28.0;
-    maxTemps.sort();
-    // Allow slight short-term therapeutic margin (+1°C) up to 28°C unless coldwater species present
-    return (maxTemps.first + 1.0).clamp(24.0, 28.0);
   }
 
   static String _diseaseTitle(DiseaseFlag flag) => switch (flag) {

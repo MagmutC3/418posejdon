@@ -232,6 +232,21 @@ class $AquariumsTableTable extends AquariumsTable
           'CHECK ("is24x7_monitoring_enabled" IN (0, 1))',
         ),
       );
+  static const VerificationMeta _closerMonitoringEnabledMeta =
+      const VerificationMeta('closerMonitoringEnabled');
+  @override
+  late final GeneratedColumn<bool> closerMonitoringEnabled =
+      GeneratedColumn<bool>(
+        'closer_monitoring_enabled',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("closer_monitoring_enabled" IN (0, 1))',
+        ),
+        defaultValue: const Constant(false),
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -265,6 +280,7 @@ class $AquariumsTableTable extends AquariumsTable
     cameraSourceMode,
     rtspUrl,
     is24x7MonitoringEnabled,
+    closerMonitoringEnabled,
     createdAt,
   ];
   @override
@@ -467,6 +483,15 @@ class $AquariumsTableTable extends AquariumsTable
     } else if (isInserting) {
       context.missing(_is24x7MonitoringEnabledMeta);
     }
+    if (data.containsKey('closer_monitoring_enabled')) {
+      context.handle(
+        _closerMonitoringEnabledMeta,
+        closerMonitoringEnabled.isAcceptableOrUnknown(
+          data['closer_monitoring_enabled']!,
+          _closerMonitoringEnabledMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -564,6 +589,10 @@ class $AquariumsTableTable extends AquariumsTable
         DriftSqlType.bool,
         data['${effectivePrefix}is24x7_monitoring_enabled'],
       )!,
+      closerMonitoringEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}closer_monitoring_enabled'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -599,6 +628,7 @@ class AquariumsTableData extends DataClass
   final String cameraSourceMode;
   final String? rtspUrl;
   final bool is24x7MonitoringEnabled;
+  final bool closerMonitoringEnabled;
   final DateTime createdAt;
   const AquariumsTableData({
     required this.id,
@@ -621,6 +651,7 @@ class AquariumsTableData extends DataClass
     required this.cameraSourceMode,
     this.rtspUrl,
     required this.is24x7MonitoringEnabled,
+    required this.closerMonitoringEnabled,
     required this.createdAt,
   });
   @override
@@ -648,6 +679,7 @@ class AquariumsTableData extends DataClass
       map['rtsp_url'] = Variable<String>(rtspUrl);
     }
     map['is24x7_monitoring_enabled'] = Variable<bool>(is24x7MonitoringEnabled);
+    map['closer_monitoring_enabled'] = Variable<bool>(closerMonitoringEnabled);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -676,6 +708,7 @@ class AquariumsTableData extends DataClass
           ? const Value.absent()
           : Value(rtspUrl),
       is24x7MonitoringEnabled: Value(is24x7MonitoringEnabled),
+      closerMonitoringEnabled: Value(closerMonitoringEnabled),
       createdAt: Value(createdAt),
     );
   }
@@ -710,6 +743,9 @@ class AquariumsTableData extends DataClass
       is24x7MonitoringEnabled: serializer.fromJson<bool>(
         json['is24x7MonitoringEnabled'],
       ),
+      closerMonitoringEnabled: serializer.fromJson<bool>(
+        json['closerMonitoringEnabled'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -739,6 +775,9 @@ class AquariumsTableData extends DataClass
       'is24x7MonitoringEnabled': serializer.toJson<bool>(
         is24x7MonitoringEnabled,
       ),
+      'closerMonitoringEnabled': serializer.toJson<bool>(
+        closerMonitoringEnabled,
+      ),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -764,6 +803,7 @@ class AquariumsTableData extends DataClass
     String? cameraSourceMode,
     Value<String?> rtspUrl = const Value.absent(),
     bool? is24x7MonitoringEnabled,
+    bool? closerMonitoringEnabled,
     DateTime? createdAt,
   }) => AquariumsTableData(
     id: id ?? this.id,
@@ -787,6 +827,8 @@ class AquariumsTableData extends DataClass
     rtspUrl: rtspUrl.present ? rtspUrl.value : this.rtspUrl,
     is24x7MonitoringEnabled:
         is24x7MonitoringEnabled ?? this.is24x7MonitoringEnabled,
+    closerMonitoringEnabled:
+        closerMonitoringEnabled ?? this.closerMonitoringEnabled,
     createdAt: createdAt ?? this.createdAt,
   );
   AquariumsTableData copyWithCompanion(AquariumsTableCompanion data) {
@@ -835,6 +877,9 @@ class AquariumsTableData extends DataClass
       is24x7MonitoringEnabled: data.is24x7MonitoringEnabled.present
           ? data.is24x7MonitoringEnabled.value
           : this.is24x7MonitoringEnabled,
+      closerMonitoringEnabled: data.closerMonitoringEnabled.present
+          ? data.closerMonitoringEnabled.value
+          : this.closerMonitoringEnabled,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -862,6 +907,7 @@ class AquariumsTableData extends DataClass
           ..write('cameraSourceMode: $cameraSourceMode, ')
           ..write('rtspUrl: $rtspUrl, ')
           ..write('is24x7MonitoringEnabled: $is24x7MonitoringEnabled, ')
+          ..write('closerMonitoringEnabled: $closerMonitoringEnabled, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -889,6 +935,7 @@ class AquariumsTableData extends DataClass
     cameraSourceMode,
     rtspUrl,
     is24x7MonitoringEnabled,
+    closerMonitoringEnabled,
     createdAt,
   ]);
   @override
@@ -915,6 +962,7 @@ class AquariumsTableData extends DataClass
           other.cameraSourceMode == this.cameraSourceMode &&
           other.rtspUrl == this.rtspUrl &&
           other.is24x7MonitoringEnabled == this.is24x7MonitoringEnabled &&
+          other.closerMonitoringEnabled == this.closerMonitoringEnabled &&
           other.createdAt == this.createdAt);
 }
 
@@ -939,6 +987,7 @@ class AquariumsTableCompanion extends UpdateCompanion<AquariumsTableData> {
   final Value<String> cameraSourceMode;
   final Value<String?> rtspUrl;
   final Value<bool> is24x7MonitoringEnabled;
+  final Value<bool> closerMonitoringEnabled;
   final Value<DateTime> createdAt;
   final Value<int> rowid;
   const AquariumsTableCompanion({
@@ -962,6 +1011,7 @@ class AquariumsTableCompanion extends UpdateCompanion<AquariumsTableData> {
     this.cameraSourceMode = const Value.absent(),
     this.rtspUrl = const Value.absent(),
     this.is24x7MonitoringEnabled = const Value.absent(),
+    this.closerMonitoringEnabled = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -986,6 +1036,7 @@ class AquariumsTableCompanion extends UpdateCompanion<AquariumsTableData> {
     required String cameraSourceMode,
     this.rtspUrl = const Value.absent(),
     required bool is24x7MonitoringEnabled,
+    this.closerMonitoringEnabled = const Value.absent(),
     required DateTime createdAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -1029,6 +1080,7 @@ class AquariumsTableCompanion extends UpdateCompanion<AquariumsTableData> {
     Expression<String>? cameraSourceMode,
     Expression<String>? rtspUrl,
     Expression<bool>? is24x7MonitoringEnabled,
+    Expression<bool>? closerMonitoringEnabled,
     Expression<DateTime>? createdAt,
     Expression<int>? rowid,
   }) {
@@ -1055,6 +1107,8 @@ class AquariumsTableCompanion extends UpdateCompanion<AquariumsTableData> {
       if (rtspUrl != null) 'rtsp_url': rtspUrl,
       if (is24x7MonitoringEnabled != null)
         'is24x7_monitoring_enabled': is24x7MonitoringEnabled,
+      if (closerMonitoringEnabled != null)
+        'closer_monitoring_enabled': closerMonitoringEnabled,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1081,6 +1135,7 @@ class AquariumsTableCompanion extends UpdateCompanion<AquariumsTableData> {
     Value<String>? cameraSourceMode,
     Value<String?>? rtspUrl,
     Value<bool>? is24x7MonitoringEnabled,
+    Value<bool>? closerMonitoringEnabled,
     Value<DateTime>? createdAt,
     Value<int>? rowid,
   }) {
@@ -1106,6 +1161,8 @@ class AquariumsTableCompanion extends UpdateCompanion<AquariumsTableData> {
       rtspUrl: rtspUrl ?? this.rtspUrl,
       is24x7MonitoringEnabled:
           is24x7MonitoringEnabled ?? this.is24x7MonitoringEnabled,
+      closerMonitoringEnabled:
+          closerMonitoringEnabled ?? this.closerMonitoringEnabled,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
     );
@@ -1178,6 +1235,11 @@ class AquariumsTableCompanion extends UpdateCompanion<AquariumsTableData> {
         is24x7MonitoringEnabled.value,
       );
     }
+    if (closerMonitoringEnabled.present) {
+      map['closer_monitoring_enabled'] = Variable<bool>(
+        closerMonitoringEnabled.value,
+      );
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1210,6 +1272,7 @@ class AquariumsTableCompanion extends UpdateCompanion<AquariumsTableData> {
           ..write('cameraSourceMode: $cameraSourceMode, ')
           ..write('rtspUrl: $rtspUrl, ')
           ..write('is24x7MonitoringEnabled: $is24x7MonitoringEnabled, ')
+          ..write('closerMonitoringEnabled: $closerMonitoringEnabled, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -8783,6 +8846,691 @@ class AlertNotificationsTableCompanion
   }
 }
 
+class $CareRemindersTableTable extends CareRemindersTable
+    with TableInfo<$CareRemindersTableTable, CareRemindersTableData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CareRemindersTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _aquariumIdMeta = const VerificationMeta(
+    'aquariumId',
+  );
+  @override
+  late final GeneratedColumn<String> aquariumId = GeneratedColumn<String>(
+    'aquarium_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titlePlMeta = const VerificationMeta(
+    'titlePl',
+  );
+  @override
+  late final GeneratedColumn<String> titlePl = GeneratedColumn<String>(
+    'title_pl',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesPlMeta = const VerificationMeta(
+    'notesPl',
+  );
+  @override
+  late final GeneratedColumn<String> notesPl = GeneratedColumn<String>(
+    'notes_pl',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _intervalDaysMeta = const VerificationMeta(
+    'intervalDays',
+  );
+  @override
+  late final GeneratedColumn<int> intervalDays = GeneratedColumn<int>(
+    'interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nextDueAtMeta = const VerificationMeta(
+    'nextDueAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> nextDueAt = GeneratedColumn<DateTime>(
+    'next_due_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastCompletedAtMeta = const VerificationMeta(
+    'lastCompletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastCompletedAt =
+      GeneratedColumn<DateTime>(
+        'last_completed_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _snoozedUntilMeta = const VerificationMeta(
+    'snoozedUntil',
+  );
+  @override
+  late final GeneratedColumn<DateTime> snoozedUntil = GeneratedColumn<DateTime>(
+    'snoozed_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isEnabledMeta = const VerificationMeta(
+    'isEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> isEnabled = GeneratedColumn<bool>(
+    'is_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _contextCheckHintPlMeta =
+      const VerificationMeta('contextCheckHintPl');
+  @override
+  late final GeneratedColumn<String> contextCheckHintPl =
+      GeneratedColumn<String>(
+        'context_check_hint_pl',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(''),
+      );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    aquariumId,
+    titlePl,
+    notesPl,
+    category,
+    intervalDays,
+    nextDueAt,
+    lastCompletedAt,
+    snoozedUntil,
+    isEnabled,
+    contextCheckHintPl,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'care_reminders_table';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CareRemindersTableData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('aquarium_id')) {
+      context.handle(
+        _aquariumIdMeta,
+        aquariumId.isAcceptableOrUnknown(data['aquarium_id']!, _aquariumIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_aquariumIdMeta);
+    }
+    if (data.containsKey('title_pl')) {
+      context.handle(
+        _titlePlMeta,
+        titlePl.isAcceptableOrUnknown(data['title_pl']!, _titlePlMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titlePlMeta);
+    }
+    if (data.containsKey('notes_pl')) {
+      context.handle(
+        _notesPlMeta,
+        notesPl.isAcceptableOrUnknown(data['notes_pl']!, _notesPlMeta),
+      );
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('interval_days')) {
+      context.handle(
+        _intervalDaysMeta,
+        intervalDays.isAcceptableOrUnknown(
+          data['interval_days']!,
+          _intervalDaysMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_intervalDaysMeta);
+    }
+    if (data.containsKey('next_due_at')) {
+      context.handle(
+        _nextDueAtMeta,
+        nextDueAt.isAcceptableOrUnknown(data['next_due_at']!, _nextDueAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nextDueAtMeta);
+    }
+    if (data.containsKey('last_completed_at')) {
+      context.handle(
+        _lastCompletedAtMeta,
+        lastCompletedAt.isAcceptableOrUnknown(
+          data['last_completed_at']!,
+          _lastCompletedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('snoozed_until')) {
+      context.handle(
+        _snoozedUntilMeta,
+        snoozedUntil.isAcceptableOrUnknown(
+          data['snoozed_until']!,
+          _snoozedUntilMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_enabled')) {
+      context.handle(
+        _isEnabledMeta,
+        isEnabled.isAcceptableOrUnknown(data['is_enabled']!, _isEnabledMeta),
+      );
+    }
+    if (data.containsKey('context_check_hint_pl')) {
+      context.handle(
+        _contextCheckHintPlMeta,
+        contextCheckHintPl.isAcceptableOrUnknown(
+          data['context_check_hint_pl']!,
+          _contextCheckHintPlMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CareRemindersTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CareRemindersTableData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      aquariumId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}aquarium_id'],
+      )!,
+      titlePl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_pl'],
+      )!,
+      notesPl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes_pl'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      intervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_days'],
+      )!,
+      nextDueAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}next_due_at'],
+      )!,
+      lastCompletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_completed_at'],
+      ),
+      snoozedUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}snoozed_until'],
+      ),
+      isEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_enabled'],
+      )!,
+      contextCheckHintPl: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}context_check_hint_pl'],
+      )!,
+    );
+  }
+
+  @override
+  $CareRemindersTableTable createAlias(String alias) {
+    return $CareRemindersTableTable(attachedDatabase, alias);
+  }
+}
+
+class CareRemindersTableData extends DataClass
+    implements Insertable<CareRemindersTableData> {
+  final String id;
+  final String aquariumId;
+  final String titlePl;
+  final String notesPl;
+  final String category;
+  final int intervalDays;
+  final DateTime nextDueAt;
+  final DateTime? lastCompletedAt;
+  final DateTime? snoozedUntil;
+  final bool isEnabled;
+  final String contextCheckHintPl;
+  const CareRemindersTableData({
+    required this.id,
+    required this.aquariumId,
+    required this.titlePl,
+    required this.notesPl,
+    required this.category,
+    required this.intervalDays,
+    required this.nextDueAt,
+    this.lastCompletedAt,
+    this.snoozedUntil,
+    required this.isEnabled,
+    required this.contextCheckHintPl,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['aquarium_id'] = Variable<String>(aquariumId);
+    map['title_pl'] = Variable<String>(titlePl);
+    map['notes_pl'] = Variable<String>(notesPl);
+    map['category'] = Variable<String>(category);
+    map['interval_days'] = Variable<int>(intervalDays);
+    map['next_due_at'] = Variable<DateTime>(nextDueAt);
+    if (!nullToAbsent || lastCompletedAt != null) {
+      map['last_completed_at'] = Variable<DateTime>(lastCompletedAt);
+    }
+    if (!nullToAbsent || snoozedUntil != null) {
+      map['snoozed_until'] = Variable<DateTime>(snoozedUntil);
+    }
+    map['is_enabled'] = Variable<bool>(isEnabled);
+    map['context_check_hint_pl'] = Variable<String>(contextCheckHintPl);
+    return map;
+  }
+
+  CareRemindersTableCompanion toCompanion(bool nullToAbsent) {
+    return CareRemindersTableCompanion(
+      id: Value(id),
+      aquariumId: Value(aquariumId),
+      titlePl: Value(titlePl),
+      notesPl: Value(notesPl),
+      category: Value(category),
+      intervalDays: Value(intervalDays),
+      nextDueAt: Value(nextDueAt),
+      lastCompletedAt: lastCompletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastCompletedAt),
+      snoozedUntil: snoozedUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(snoozedUntil),
+      isEnabled: Value(isEnabled),
+      contextCheckHintPl: Value(contextCheckHintPl),
+    );
+  }
+
+  factory CareRemindersTableData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CareRemindersTableData(
+      id: serializer.fromJson<String>(json['id']),
+      aquariumId: serializer.fromJson<String>(json['aquariumId']),
+      titlePl: serializer.fromJson<String>(json['titlePl']),
+      notesPl: serializer.fromJson<String>(json['notesPl']),
+      category: serializer.fromJson<String>(json['category']),
+      intervalDays: serializer.fromJson<int>(json['intervalDays']),
+      nextDueAt: serializer.fromJson<DateTime>(json['nextDueAt']),
+      lastCompletedAt: serializer.fromJson<DateTime?>(json['lastCompletedAt']),
+      snoozedUntil: serializer.fromJson<DateTime?>(json['snoozedUntil']),
+      isEnabled: serializer.fromJson<bool>(json['isEnabled']),
+      contextCheckHintPl: serializer.fromJson<String>(
+        json['contextCheckHintPl'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'aquariumId': serializer.toJson<String>(aquariumId),
+      'titlePl': serializer.toJson<String>(titlePl),
+      'notesPl': serializer.toJson<String>(notesPl),
+      'category': serializer.toJson<String>(category),
+      'intervalDays': serializer.toJson<int>(intervalDays),
+      'nextDueAt': serializer.toJson<DateTime>(nextDueAt),
+      'lastCompletedAt': serializer.toJson<DateTime?>(lastCompletedAt),
+      'snoozedUntil': serializer.toJson<DateTime?>(snoozedUntil),
+      'isEnabled': serializer.toJson<bool>(isEnabled),
+      'contextCheckHintPl': serializer.toJson<String>(contextCheckHintPl),
+    };
+  }
+
+  CareRemindersTableData copyWith({
+    String? id,
+    String? aquariumId,
+    String? titlePl,
+    String? notesPl,
+    String? category,
+    int? intervalDays,
+    DateTime? nextDueAt,
+    Value<DateTime?> lastCompletedAt = const Value.absent(),
+    Value<DateTime?> snoozedUntil = const Value.absent(),
+    bool? isEnabled,
+    String? contextCheckHintPl,
+  }) => CareRemindersTableData(
+    id: id ?? this.id,
+    aquariumId: aquariumId ?? this.aquariumId,
+    titlePl: titlePl ?? this.titlePl,
+    notesPl: notesPl ?? this.notesPl,
+    category: category ?? this.category,
+    intervalDays: intervalDays ?? this.intervalDays,
+    nextDueAt: nextDueAt ?? this.nextDueAt,
+    lastCompletedAt: lastCompletedAt.present
+        ? lastCompletedAt.value
+        : this.lastCompletedAt,
+    snoozedUntil: snoozedUntil.present ? snoozedUntil.value : this.snoozedUntil,
+    isEnabled: isEnabled ?? this.isEnabled,
+    contextCheckHintPl: contextCheckHintPl ?? this.contextCheckHintPl,
+  );
+  CareRemindersTableData copyWithCompanion(CareRemindersTableCompanion data) {
+    return CareRemindersTableData(
+      id: data.id.present ? data.id.value : this.id,
+      aquariumId: data.aquariumId.present
+          ? data.aquariumId.value
+          : this.aquariumId,
+      titlePl: data.titlePl.present ? data.titlePl.value : this.titlePl,
+      notesPl: data.notesPl.present ? data.notesPl.value : this.notesPl,
+      category: data.category.present ? data.category.value : this.category,
+      intervalDays: data.intervalDays.present
+          ? data.intervalDays.value
+          : this.intervalDays,
+      nextDueAt: data.nextDueAt.present ? data.nextDueAt.value : this.nextDueAt,
+      lastCompletedAt: data.lastCompletedAt.present
+          ? data.lastCompletedAt.value
+          : this.lastCompletedAt,
+      snoozedUntil: data.snoozedUntil.present
+          ? data.snoozedUntil.value
+          : this.snoozedUntil,
+      isEnabled: data.isEnabled.present ? data.isEnabled.value : this.isEnabled,
+      contextCheckHintPl: data.contextCheckHintPl.present
+          ? data.contextCheckHintPl.value
+          : this.contextCheckHintPl,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CareRemindersTableData(')
+          ..write('id: $id, ')
+          ..write('aquariumId: $aquariumId, ')
+          ..write('titlePl: $titlePl, ')
+          ..write('notesPl: $notesPl, ')
+          ..write('category: $category, ')
+          ..write('intervalDays: $intervalDays, ')
+          ..write('nextDueAt: $nextDueAt, ')
+          ..write('lastCompletedAt: $lastCompletedAt, ')
+          ..write('snoozedUntil: $snoozedUntil, ')
+          ..write('isEnabled: $isEnabled, ')
+          ..write('contextCheckHintPl: $contextCheckHintPl')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    aquariumId,
+    titlePl,
+    notesPl,
+    category,
+    intervalDays,
+    nextDueAt,
+    lastCompletedAt,
+    snoozedUntil,
+    isEnabled,
+    contextCheckHintPl,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CareRemindersTableData &&
+          other.id == this.id &&
+          other.aquariumId == this.aquariumId &&
+          other.titlePl == this.titlePl &&
+          other.notesPl == this.notesPl &&
+          other.category == this.category &&
+          other.intervalDays == this.intervalDays &&
+          other.nextDueAt == this.nextDueAt &&
+          other.lastCompletedAt == this.lastCompletedAt &&
+          other.snoozedUntil == this.snoozedUntil &&
+          other.isEnabled == this.isEnabled &&
+          other.contextCheckHintPl == this.contextCheckHintPl);
+}
+
+class CareRemindersTableCompanion
+    extends UpdateCompanion<CareRemindersTableData> {
+  final Value<String> id;
+  final Value<String> aquariumId;
+  final Value<String> titlePl;
+  final Value<String> notesPl;
+  final Value<String> category;
+  final Value<int> intervalDays;
+  final Value<DateTime> nextDueAt;
+  final Value<DateTime?> lastCompletedAt;
+  final Value<DateTime?> snoozedUntil;
+  final Value<bool> isEnabled;
+  final Value<String> contextCheckHintPl;
+  final Value<int> rowid;
+  const CareRemindersTableCompanion({
+    this.id = const Value.absent(),
+    this.aquariumId = const Value.absent(),
+    this.titlePl = const Value.absent(),
+    this.notesPl = const Value.absent(),
+    this.category = const Value.absent(),
+    this.intervalDays = const Value.absent(),
+    this.nextDueAt = const Value.absent(),
+    this.lastCompletedAt = const Value.absent(),
+    this.snoozedUntil = const Value.absent(),
+    this.isEnabled = const Value.absent(),
+    this.contextCheckHintPl = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CareRemindersTableCompanion.insert({
+    required String id,
+    required String aquariumId,
+    required String titlePl,
+    this.notesPl = const Value.absent(),
+    required String category,
+    required int intervalDays,
+    required DateTime nextDueAt,
+    this.lastCompletedAt = const Value.absent(),
+    this.snoozedUntil = const Value.absent(),
+    this.isEnabled = const Value.absent(),
+    this.contextCheckHintPl = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       aquariumId = Value(aquariumId),
+       titlePl = Value(titlePl),
+       category = Value(category),
+       intervalDays = Value(intervalDays),
+       nextDueAt = Value(nextDueAt);
+  static Insertable<CareRemindersTableData> custom({
+    Expression<String>? id,
+    Expression<String>? aquariumId,
+    Expression<String>? titlePl,
+    Expression<String>? notesPl,
+    Expression<String>? category,
+    Expression<int>? intervalDays,
+    Expression<DateTime>? nextDueAt,
+    Expression<DateTime>? lastCompletedAt,
+    Expression<DateTime>? snoozedUntil,
+    Expression<bool>? isEnabled,
+    Expression<String>? contextCheckHintPl,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (aquariumId != null) 'aquarium_id': aquariumId,
+      if (titlePl != null) 'title_pl': titlePl,
+      if (notesPl != null) 'notes_pl': notesPl,
+      if (category != null) 'category': category,
+      if (intervalDays != null) 'interval_days': intervalDays,
+      if (nextDueAt != null) 'next_due_at': nextDueAt,
+      if (lastCompletedAt != null) 'last_completed_at': lastCompletedAt,
+      if (snoozedUntil != null) 'snoozed_until': snoozedUntil,
+      if (isEnabled != null) 'is_enabled': isEnabled,
+      if (contextCheckHintPl != null)
+        'context_check_hint_pl': contextCheckHintPl,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CareRemindersTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? aquariumId,
+    Value<String>? titlePl,
+    Value<String>? notesPl,
+    Value<String>? category,
+    Value<int>? intervalDays,
+    Value<DateTime>? nextDueAt,
+    Value<DateTime?>? lastCompletedAt,
+    Value<DateTime?>? snoozedUntil,
+    Value<bool>? isEnabled,
+    Value<String>? contextCheckHintPl,
+    Value<int>? rowid,
+  }) {
+    return CareRemindersTableCompanion(
+      id: id ?? this.id,
+      aquariumId: aquariumId ?? this.aquariumId,
+      titlePl: titlePl ?? this.titlePl,
+      notesPl: notesPl ?? this.notesPl,
+      category: category ?? this.category,
+      intervalDays: intervalDays ?? this.intervalDays,
+      nextDueAt: nextDueAt ?? this.nextDueAt,
+      lastCompletedAt: lastCompletedAt ?? this.lastCompletedAt,
+      snoozedUntil: snoozedUntil ?? this.snoozedUntil,
+      isEnabled: isEnabled ?? this.isEnabled,
+      contextCheckHintPl: contextCheckHintPl ?? this.contextCheckHintPl,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (aquariumId.present) {
+      map['aquarium_id'] = Variable<String>(aquariumId.value);
+    }
+    if (titlePl.present) {
+      map['title_pl'] = Variable<String>(titlePl.value);
+    }
+    if (notesPl.present) {
+      map['notes_pl'] = Variable<String>(notesPl.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (intervalDays.present) {
+      map['interval_days'] = Variable<int>(intervalDays.value);
+    }
+    if (nextDueAt.present) {
+      map['next_due_at'] = Variable<DateTime>(nextDueAt.value);
+    }
+    if (lastCompletedAt.present) {
+      map['last_completed_at'] = Variable<DateTime>(lastCompletedAt.value);
+    }
+    if (snoozedUntil.present) {
+      map['snoozed_until'] = Variable<DateTime>(snoozedUntil.value);
+    }
+    if (isEnabled.present) {
+      map['is_enabled'] = Variable<bool>(isEnabled.value);
+    }
+    if (contextCheckHintPl.present) {
+      map['context_check_hint_pl'] = Variable<String>(contextCheckHintPl.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CareRemindersTableCompanion(')
+          ..write('id: $id, ')
+          ..write('aquariumId: $aquariumId, ')
+          ..write('titlePl: $titlePl, ')
+          ..write('notesPl: $notesPl, ')
+          ..write('category: $category, ')
+          ..write('intervalDays: $intervalDays, ')
+          ..write('nextDueAt: $nextDueAt, ')
+          ..write('lastCompletedAt: $lastCompletedAt, ')
+          ..write('snoozedUntil: $snoozedUntil, ')
+          ..write('isEnabled: $isEnabled, ')
+          ..write('contextCheckHintPl: $contextCheckHintPl, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -8808,6 +9556,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $UserContextLogsTableTable(this);
   late final $AlertNotificationsTableTable alertNotificationsTable =
       $AlertNotificationsTableTable(this);
+  late final $CareRemindersTableTable careRemindersTable =
+      $CareRemindersTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -8824,6 +9574,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sensorTodoItemsTable,
     userContextLogsTable,
     alertNotificationsTable,
+    careRemindersTable,
   ];
 }
 
@@ -8849,6 +9600,7 @@ typedef $$AquariumsTableTableCreateCompanionBuilder =
       required String cameraSourceMode,
       Value<String?> rtspUrl,
       required bool is24x7MonitoringEnabled,
+      Value<bool> closerMonitoringEnabled,
       required DateTime createdAt,
       Value<int> rowid,
     });
@@ -8874,6 +9626,7 @@ typedef $$AquariumsTableTableUpdateCompanionBuilder =
       Value<String> cameraSourceMode,
       Value<String?> rtspUrl,
       Value<bool> is24x7MonitoringEnabled,
+      Value<bool> closerMonitoringEnabled,
       Value<DateTime> createdAt,
       Value<int> rowid,
     });
@@ -8984,6 +9737,11 @@ class $$AquariumsTableTableFilterComposer
 
   ColumnFilters<bool> get is24x7MonitoringEnabled => $composableBuilder(
     column: $table.is24x7MonitoringEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get closerMonitoringEnabled => $composableBuilder(
+    column: $table.closerMonitoringEnabled,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9102,6 +9860,11 @@ class $$AquariumsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get closerMonitoringEnabled => $composableBuilder(
+    column: $table.closerMonitoringEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -9201,6 +9964,11 @@ class $$AquariumsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get closerMonitoringEnabled => $composableBuilder(
+    column: $table.closerMonitoringEnabled,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -9262,6 +10030,7 @@ class $$AquariumsTableTableTableManager
                 Value<String> cameraSourceMode = const Value.absent(),
                 Value<String?> rtspUrl = const Value.absent(),
                 Value<bool> is24x7MonitoringEnabled = const Value.absent(),
+                Value<bool> closerMonitoringEnabled = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => AquariumsTableCompanion(
@@ -9285,6 +10054,7 @@ class $$AquariumsTableTableTableManager
                 cameraSourceMode: cameraSourceMode,
                 rtspUrl: rtspUrl,
                 is24x7MonitoringEnabled: is24x7MonitoringEnabled,
+                closerMonitoringEnabled: closerMonitoringEnabled,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -9310,6 +10080,7 @@ class $$AquariumsTableTableTableManager
                 required String cameraSourceMode,
                 Value<String?> rtspUrl = const Value.absent(),
                 required bool is24x7MonitoringEnabled,
+                Value<bool> closerMonitoringEnabled = const Value.absent(),
                 required DateTime createdAt,
                 Value<int> rowid = const Value.absent(),
               }) => AquariumsTableCompanion.insert(
@@ -9333,6 +10104,7 @@ class $$AquariumsTableTableTableManager
                 cameraSourceMode: cameraSourceMode,
                 rtspUrl: rtspUrl,
                 is24x7MonitoringEnabled: is24x7MonitoringEnabled,
+                closerMonitoringEnabled: closerMonitoringEnabled,
                 createdAt: createdAt,
                 rowid: rowid,
               ),
@@ -13157,6 +13929,354 @@ typedef $$AlertNotificationsTableTableProcessedTableManager =
       AlertNotificationsTableData,
       PrefetchHooks Function()
     >;
+typedef $$CareRemindersTableTableCreateCompanionBuilder =
+    CareRemindersTableCompanion Function({
+      required String id,
+      required String aquariumId,
+      required String titlePl,
+      Value<String> notesPl,
+      required String category,
+      required int intervalDays,
+      required DateTime nextDueAt,
+      Value<DateTime?> lastCompletedAt,
+      Value<DateTime?> snoozedUntil,
+      Value<bool> isEnabled,
+      Value<String> contextCheckHintPl,
+      Value<int> rowid,
+    });
+typedef $$CareRemindersTableTableUpdateCompanionBuilder =
+    CareRemindersTableCompanion Function({
+      Value<String> id,
+      Value<String> aquariumId,
+      Value<String> titlePl,
+      Value<String> notesPl,
+      Value<String> category,
+      Value<int> intervalDays,
+      Value<DateTime> nextDueAt,
+      Value<DateTime?> lastCompletedAt,
+      Value<DateTime?> snoozedUntil,
+      Value<bool> isEnabled,
+      Value<String> contextCheckHintPl,
+      Value<int> rowid,
+    });
+
+class $$CareRemindersTableTableFilterComposer
+    extends Composer<_$AppDatabase, $CareRemindersTableTable> {
+  $$CareRemindersTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aquariumId => $composableBuilder(
+    column: $table.aquariumId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get titlePl => $composableBuilder(
+    column: $table.titlePl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notesPl => $composableBuilder(
+    column: $table.notesPl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get nextDueAt => $composableBuilder(
+    column: $table.nextDueAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastCompletedAt => $composableBuilder(
+    column: $table.lastCompletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get snoozedUntil => $composableBuilder(
+    column: $table.snoozedUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isEnabled => $composableBuilder(
+    column: $table.isEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contextCheckHintPl => $composableBuilder(
+    column: $table.contextCheckHintPl,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CareRemindersTableTableOrderingComposer
+    extends Composer<_$AppDatabase, $CareRemindersTableTable> {
+  $$CareRemindersTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aquariumId => $composableBuilder(
+    column: $table.aquariumId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get titlePl => $composableBuilder(
+    column: $table.titlePl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notesPl => $composableBuilder(
+    column: $table.notesPl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get nextDueAt => $composableBuilder(
+    column: $table.nextDueAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastCompletedAt => $composableBuilder(
+    column: $table.lastCompletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get snoozedUntil => $composableBuilder(
+    column: $table.snoozedUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isEnabled => $composableBuilder(
+    column: $table.isEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contextCheckHintPl => $composableBuilder(
+    column: $table.contextCheckHintPl,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CareRemindersTableTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CareRemindersTableTable> {
+  $$CareRemindersTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get aquariumId => $composableBuilder(
+    column: $table.aquariumId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get titlePl =>
+      $composableBuilder(column: $table.titlePl, builder: (column) => column);
+
+  GeneratedColumn<String> get notesPl =>
+      $composableBuilder(column: $table.notesPl, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get nextDueAt =>
+      $composableBuilder(column: $table.nextDueAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastCompletedAt => $composableBuilder(
+    column: $table.lastCompletedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get snoozedUntil => $composableBuilder(
+    column: $table.snoozedUntil,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isEnabled =>
+      $composableBuilder(column: $table.isEnabled, builder: (column) => column);
+
+  GeneratedColumn<String> get contextCheckHintPl => $composableBuilder(
+    column: $table.contextCheckHintPl,
+    builder: (column) => column,
+  );
+}
+
+class $$CareRemindersTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CareRemindersTableTable,
+          CareRemindersTableData,
+          $$CareRemindersTableTableFilterComposer,
+          $$CareRemindersTableTableOrderingComposer,
+          $$CareRemindersTableTableAnnotationComposer,
+          $$CareRemindersTableTableCreateCompanionBuilder,
+          $$CareRemindersTableTableUpdateCompanionBuilder,
+          (
+            CareRemindersTableData,
+            BaseReferences<
+              _$AppDatabase,
+              $CareRemindersTableTable,
+              CareRemindersTableData
+            >,
+          ),
+          CareRemindersTableData,
+          PrefetchHooks Function()
+        > {
+  $$CareRemindersTableTableTableManager(
+    _$AppDatabase db,
+    $CareRemindersTableTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CareRemindersTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CareRemindersTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CareRemindersTableTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> aquariumId = const Value.absent(),
+                Value<String> titlePl = const Value.absent(),
+                Value<String> notesPl = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<int> intervalDays = const Value.absent(),
+                Value<DateTime> nextDueAt = const Value.absent(),
+                Value<DateTime?> lastCompletedAt = const Value.absent(),
+                Value<DateTime?> snoozedUntil = const Value.absent(),
+                Value<bool> isEnabled = const Value.absent(),
+                Value<String> contextCheckHintPl = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CareRemindersTableCompanion(
+                id: id,
+                aquariumId: aquariumId,
+                titlePl: titlePl,
+                notesPl: notesPl,
+                category: category,
+                intervalDays: intervalDays,
+                nextDueAt: nextDueAt,
+                lastCompletedAt: lastCompletedAt,
+                snoozedUntil: snoozedUntil,
+                isEnabled: isEnabled,
+                contextCheckHintPl: contextCheckHintPl,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String aquariumId,
+                required String titlePl,
+                Value<String> notesPl = const Value.absent(),
+                required String category,
+                required int intervalDays,
+                required DateTime nextDueAt,
+                Value<DateTime?> lastCompletedAt = const Value.absent(),
+                Value<DateTime?> snoozedUntil = const Value.absent(),
+                Value<bool> isEnabled = const Value.absent(),
+                Value<String> contextCheckHintPl = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CareRemindersTableCompanion.insert(
+                id: id,
+                aquariumId: aquariumId,
+                titlePl: titlePl,
+                notesPl: notesPl,
+                category: category,
+                intervalDays: intervalDays,
+                nextDueAt: nextDueAt,
+                lastCompletedAt: lastCompletedAt,
+                snoozedUntil: snoozedUntil,
+                isEnabled: isEnabled,
+                contextCheckHintPl: contextCheckHintPl,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CareRemindersTableTable, CareRemindersTableData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $CareRemindersTableTable,
+                    CareRemindersTableData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CareRemindersTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CareRemindersTableTable,
+      CareRemindersTableData,
+      $$CareRemindersTableTableFilterComposer,
+      $$CareRemindersTableTableOrderingComposer,
+      $$CareRemindersTableTableAnnotationComposer,
+      $$CareRemindersTableTableCreateCompanionBuilder,
+      $$CareRemindersTableTableUpdateCompanionBuilder,
+      (
+        CareRemindersTableData,
+        BaseReferences<
+          _$AppDatabase,
+          $CareRemindersTableTable,
+          CareRemindersTableData
+        >,
+      ),
+      CareRemindersTableData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13193,4 +14313,6 @@ class $AppDatabaseManager {
         _db,
         _db.alertNotificationsTable,
       );
+  $$CareRemindersTableTableTableManager get careRemindersTable =>
+      $$CareRemindersTableTableTableManager(_db, _db.careRemindersTable);
 }

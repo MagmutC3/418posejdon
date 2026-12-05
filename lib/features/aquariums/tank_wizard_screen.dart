@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/domain/models.dart';
@@ -10,8 +11,8 @@ import '../../core/widgets/common_widgets.dart';
 
 const _uuid = Uuid();
 
-/// Feature 8: Guided Tank Creation & Edit Wizard with automatic liter calculation
-/// and automatic tailored Sensor To-Do generation.
+/// Feature 8: Guided Tank Creation & Edit Wizard with automatic liter calculation,
+/// closer monitoring priority toggle (Story 1), and automatic tailored Sensor To-Do generation.
 class TankWizardScreen extends ConsumerStatefulWidget {
   const TankWizardScreen({super.key, this.existingAquarium});
 
@@ -37,6 +38,8 @@ class _TankWizardScreenState extends ConsumerState<TankWizardScreen> {
   PlantDensity _plantDensity = PlantDensity.medium;
   WaterSource _waterSource = WaterSource.tap;
   bool _co2Enabled = false;
+  bool _is24x7MonitoringEnabled = true;
+  bool _closerMonitoringEnabled = false;
   double _lightingHours = 8.0;
 
   @override
@@ -58,6 +61,8 @@ class _TankWizardScreenState extends ConsumerState<TankWizardScreen> {
       _plantDensity = e.plantDensity;
       _waterSource = e.waterSource;
       _co2Enabled = e.co2Enabled;
+      _is24x7MonitoringEnabled = e.is24x7MonitoringEnabled;
+      _closerMonitoringEnabled = e.closerMonitoringEnabled;
       _lightingHours = e.lightingHoursPerDay;
     }
   }
@@ -114,7 +119,8 @@ class _TankWizardScreenState extends ConsumerState<TankWizardScreen> {
       feedingSchedule: _feedingCtrl.text.trim(),
       cameraSourceMode: existing?.cameraSourceMode ?? CameraSourceMode.simulated,
       rtspUrl: _rtspCtrl.text.trim().isEmpty ? null : _rtspCtrl.text.trim(),
-      is24x7MonitoringEnabled: true,
+      is24x7MonitoringEnabled: _is24x7MonitoringEnabled,
+      closerMonitoringEnabled: _closerMonitoringEnabled,
       createdAt: existing?.createdAt ?? now,
     );
 
@@ -150,6 +156,31 @@ class _TankWizardScreenState extends ConsumerState<TankWizardScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (!isEdit) ...[
+            GlassCard(
+              borderColor: AppColors.secondaryCyan.withValues(alpha: 0.6),
+              onTap: () => context.push('/aquariums/assistant'),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.school_rounded,
+                    color: AppColors.secondaryCyan,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Pierwsze akwarium? Uruchom Asystenta startowego i opisz swój plan własnymi słowami.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
           GlassCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -331,6 +362,35 @@ class _TankWizardScreenState extends ConsumerState<TankWizardScreen> {
                   decoration: const InputDecoration(
                     labelText: 'URL strumienia RTP / RTSP (np. rtp://... lub rtsp://...)',
                   ),
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(
+                    'Włącz monitoring kamery 24/7',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Wyłączenie zostanie wyraźnie oznaczone — brak alertów nie oznacza braku problemów.',
+                    style: TextStyle(fontSize: 11.5),
+                  ),
+                  value: _is24x7MonitoringEnabled,
+                  onChanged: (v) =>
+                      setState(() => _is24x7MonitoringEnabled = v),
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text(
+                    'Zwiększony priorytet monitoringu (bliższa obserwacja)',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Wyróżnia alerty dla wrażliwych lub cennych zbiorników (np. morskich, szpitalnych).',
+                    style: TextStyle(fontSize: 11.5),
+                  ),
+                  value: _closerMonitoringEnabled,
+                  onChanged: (v) =>
+                      setState(() => _closerMonitoringEnabled = v),
                 ),
               ],
             ),

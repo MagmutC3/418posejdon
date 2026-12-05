@@ -28,7 +28,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final tanks = ref.watch(aquariumsProvider).asData?.value ?? const [];
     final activeTank = ref.watch(activeAquariumProvider);
     final prefs = ref.watch(notificationPrefsProvider);
-    final tankNameById = {for (final t in tanks) t.id: t.name};
+    final tankById = {for (final t in tanks) t.id: t};
 
     return Scaffold(
       appBar: AppBar(
@@ -132,7 +132,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     contentPadding: EdgeInsets.zero,
                     dense: true,
                     title: const Text(
-                      'Zawsze przepuszczaj alarmy krytyczne (NH₃, ospa, przyducha)',
+                      'Zawsze przepuszczaj alarmy krytyczne (NH₃, obserwacje zdrowotne, przyducha)',
                       style: TextStyle(fontSize: 12),
                     ),
                     value: prefs.allowCriticalInQuietHours,
@@ -217,7 +217,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               return Column(
                 children: filtered.map((alert) {
                   final color = tierColor(alert.tier);
-                  final tankName = tankNameById[alert.aquariumId] ?? 'Akwarium';
+                  final tank = tankById[alert.aquariumId];
+                  final tankName = tank?.name ?? 'Akwarium';
+                  final isPriorityTank = tank?.closerMonitoringEnabled ?? false;
+
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: GlassCard(
@@ -238,22 +241,23 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               StatusBadge(
                                 label: AppStrings.alertTierLabel(alert.tier),
                                 color: color,
                               ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  tankName,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.labelSmall,
+                              if (isPriorityTank)
+                                const StatusBadge(
+                                  label: 'Priorytet',
+                                  color: AppColors.warning,
+                                  icon: Icons.star_rounded,
                                 ),
-                              ),
                               Text(
-                                formatTimeAgoPl(alert.createdAt),
+                                '$tankName • ${formatTimeAgoPl(alert.createdAt)}',
                                 style: Theme.of(context).textTheme.labelSmall,
                               ),
                             ],
@@ -288,6 +292,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                       .acknowledgeNotification(alert),
                                   icon: const Icon(Icons.check_rounded, size: 15),
                                   label: const Text('Potwierdź'),
+                                )
+                              else
+                                const StatusBadge(
+                                  label: 'Potwierdzony',
+                                  color: AppColors.healthy,
                                 ),
                               if (!alert.isSnoozed) ...[
                                 OutlinedButton.icon(
@@ -320,6 +329,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                   label: 'Wyciszony',
                                   color: AppColors.secondaryCyan,
                                 ),
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  visualDensity: VisualDensity.compact,
+                                  foregroundColor: AppColors.critical,
+                                ),
+                                onPressed: () => ref
+                                    .read(appActionsProvider)
+                                    .dismissNotification(alert),
+                                icon: const Icon(Icons.close_rounded, size: 15),
+                                label: const Text('Odrzuć'),
+                              ),
                               FilledButton.tonalIcon(
                                 style: FilledButton.styleFrom(
                                   visualDensity: VisualDensity.compact,
@@ -337,7 +357,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                 },
                                 icon: const Icon(Icons.open_in_new_rounded,
                                     size: 14),
-                                label: const Text('Przejdź'),
+                                label: const Text('Dowody / szczegóły'),
                               ),
                             ],
                           ),
