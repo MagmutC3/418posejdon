@@ -176,50 +176,80 @@ class HttpVlmVisionPipeline:
             "3. If lighting, blur, reflection, or occlusion make assessment unreliable, state that evidence is insufficient "
             "and keep diseaseFlag='none' with low confidence rather than claiming the fish are healthy."
         )
-        payload = {
-            "model": self._settings.vlm_model,
-            "temperature": 0.2,
-            "response_format": {"type": "json_object"},
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": (
-                                f"Aquarium ID: {request.aquariumId}. "
-                                f"Known species IDs: {request.knownSpeciesIds}. "
-                                "Return strict JSON only."
-                            ),
-                        },
-                        {
-                            "type": "image_url",
-                            "image_url": {
-                                "url": f"data:image/jpeg;base64,{request.imageBase64}"
-                            },
-                        },
-                    ],
+        is_vertex_express = api_key.startswith("AQ.")
+        user_text = (
+            f"Aquarium ID: {request.aquariumId}. "
+            f"Known species IDs: {request.knownSpeciesIds}. "
+            "Return strict JSON only."
+        )
+        if is_vertex_express:
+            target_url = self._settings.vertex_express_url(self._settings.vlm_model)
+            headers: dict[str, str] = {"Content-Type": "application/json"}
+            params: dict[str, str] | None = {"key": api_key}
+            parts: list[dict] = [{"text": user_text}]
+            if request.imageBase64:
+                parts.append(
+                    {
+                        "inlineData": {
+                            "mimeType": "image/jpeg",
+                            "data": request.imageBase64,
+                        }
+                    }
+                )
+            payload = {
+                "systemInstruction": {"parts": [{"text": system_prompt}]},
+                "contents": [{"role": "user", "parts": parts}],
+                "generationConfig": {
+                    "temperature": 0.2,
+                    "responseMimeType": "application/json",
                 },
-            ],
-        }
+            }
+        else:
+            target_url = endpoint
+            headers = {"Authorization": f"Bearer {api_key}"}
+            params = None
+            payload = {
+                "model": self._settings.vlm_model,
+                "temperature": 0.2,
+                "response_format": {"type": "json_object"},
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": user_text},
+                            {
+                                "type": "image_url",
+                                "image_url": {
+                                    "url": f"data:image/jpeg;base64,{request.imageBase64}"
+                                },
+                            },
+                        ],
+                    },
+                ],
+            }
         try:
             if self._http_client is not None:
                 resp = await self._http_client.post(
-                    endpoint,
-                    headers={"Authorization": f"Bearer {api_key}"},
+                    target_url,
+                    headers=headers,
+                    params=params,
                     json=payload,
                 )
             else:
                 async with httpx.AsyncClient(timeout=15.0) as client:
                     resp = await client.post(
-                        endpoint,
-                        headers={"Authorization": f"Bearer {api_key}"},
+                        target_url,
+                        headers=headers,
+                        params=params,
                         json=payload,
                     )
             resp.raise_for_status()
             body = resp.json()
-            content = body["choices"][0]["message"]["content"]
+            if is_vertex_express:
+                content = body["candidates"][0]["content"]["parts"][0]["text"]
+            else:
+                content = body["choices"][0]["message"]["content"]
             parsed = json.loads(content)
             dets = [
                 VideoFrameDetection.model_validate(d)

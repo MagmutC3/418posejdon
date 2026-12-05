@@ -53,32 +53,55 @@ class LlmAssistantService:
         if not endpoint or not api_key:
             return None
 
-        payload = {
-            "model": self._settings.llm_model,
-            "temperature": 0.25,
-            "response_format": {"type": "json_object"},
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-        }
+        is_vertex_express = api_key.startswith("AQ.")
+        if is_vertex_express:
+            target_url = self._settings.vertex_express_url(self._settings.llm_model)
+            headers: dict[str, str] = {"Content-Type": "application/json"}
+            params: dict[str, str] | None = {"key": api_key}
+            payload = {
+                "systemInstruction": {"parts": [{"text": system_prompt}]},
+                "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+                "generationConfig": {
+                    "temperature": 0.25,
+                    "responseMimeType": "application/json",
+                },
+            }
+        else:
+            target_url = endpoint
+            headers = {"Authorization": f"Bearer {api_key}"}
+            params = None
+            payload = {
+                "model": self._settings.llm_model,
+                "temperature": 0.25,
+                "response_format": {"type": "json_object"},
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+            }
+
         try:
             if self._http_client is not None:
                 resp = await self._http_client.post(
-                    endpoint,
-                    headers={"Authorization": f"Bearer {api_key}"},
+                    target_url,
+                    headers=headers,
+                    params=params,
                     json=payload,
                 )
             else:
                 async with httpx.AsyncClient(timeout=20.0) as client:
                     resp = await client.post(
-                        endpoint,
-                        headers={"Authorization": f"Bearer {api_key}"},
+                        target_url,
+                        headers=headers,
+                        params=params,
                         json=payload,
                     )
             resp.raise_for_status()
             body = resp.json()
-            content = body["choices"][0]["message"]["content"]
+            if is_vertex_express:
+                content = body["candidates"][0]["content"]["parts"][0]["text"]
+            else:
+                content = body["choices"][0]["message"]["content"]
             return json.loads(content)
         except Exception:
             return None

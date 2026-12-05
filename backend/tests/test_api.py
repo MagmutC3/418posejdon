@@ -16,6 +16,8 @@ def _make_client(api_key: str = "") -> TestClient:
             database_path=":memory:",
             api_key=api_key,
             mqtt_enabled=False,
+            gemini_api_key="",
+            vision_provider="heuristic",
         )
     )
     return TestClient(app)
@@ -648,4 +650,69 @@ def test_vision_vlm_gemini_enforces_story1_safety_prompt():
     assert "wymaga obejrzenia" in res.evidenceSummaryPl
     assert "diagnozy" in res.uncertaintyNotePl
     assert len(captured) == 1
+
+
+def test_vertex_ai_express_aq_key_format():
+    import asyncio
+    import httpx
+    from app.schemas import SetupAssistantRequest
+    from app.services.llm_assistant import LlmAssistantService
+
+    captured: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(request)
+        assert "aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent" in str(
+            request.url
+        )
+        assert "key=AQ.mock-vertex-express-key" in str(request.url)
+        body = json.loads(request.content.decode("utf-8"))
+        assert body["generationConfig"]["responseMimeType"] == "application/json"
+        return httpx.Response(
+            200,
+            json={
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {
+                                    "text": json.dumps(
+                                        {
+                                            "inferredNamePl": "Vertex Rafa 120L",
+                                            "inferredVolumeLiters": 120.0,
+                                            "volumeWasGuessed": False,
+                                            "inferredTankType": "marine",
+                                            "inferredWaterSource": "roRemineralized",
+                                            "matchedSpeciesIds": [],
+                                            "importantUnknownsPl": [],
+                                            "checksWithReasons": [],
+                                            "furtherResearchNotesPl": [],
+                                            "honestDisclaimerPl": "Nie gwarantuje sukcesu.",
+                                        }
+                                    )
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+        )
+
+    cfg = Settings(
+        database_path=":memory:",
+        gemini_api_key="AQ.mock-vertex-express-key",
+    )
+    svc = LlmAssistantService(
+        cfg,
+        http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+    )
+    res = asyncio.run(
+        svc.interpret_setup(
+            SetupAssistantRequest(userDescriptionPl="Planuję rafę 120L")
+        )
+    )
+    assert res.providerUsed == "LLM (gemini-2.5-flash)"
+    assert res.inferredNamePl == "Vertex Rafa 120L"
+    assert len(captured) == 1
+
 

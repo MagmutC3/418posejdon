@@ -448,3 +448,5 @@ backend/**/__pycache__/
 *.pyc
 *.sqlite
 backend/.pytest_cache/
+.env
+backend/.env

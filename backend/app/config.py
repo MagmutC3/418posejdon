@@ -1,10 +1,15 @@
 import os
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 GEMINI_OPENAI_CHAT_URL = (
     "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 )
+VERTEX_EXPRESS_MODEL_URL_TEMPLATE = (
+    "https://aiplatform.googleapis.com/v1/publishers/google/models/{model}:generateContent"
+)
+_BACKEND_ENV_FILE = str(Path(__file__).resolve().parent.parent / ".env")
 
 
 class Settings(BaseSettings):
@@ -12,7 +17,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_prefix="AQUASENSE_",
-        env_file=".env",
+        env_file=_BACKEND_ENV_FILE,
         extra="ignore",
     )
 
@@ -34,7 +39,7 @@ class Settings(BaseSettings):
     fcm_api_base_url: str = "https://fcm.googleapis.com"
     fcm_oauth_token_url: str = "https://oauth2.googleapis.com/token"
 
-    # Multimodal Vision & Text LLM (Gemini 2.5 Flash default via OpenAI-compatible API; works with Gemini, OpenAI, Groq, Ollama)
+    # Multimodal Vision & Text LLM (Gemini 2.5 Flash default; supports Google AI Studio, Vertex AI Express AQ.*, OpenAI, Groq, Ollama)
     vision_provider: str = "auto"  # "auto" (uses VLM if key set, else heuristic), "heuristic", "vlm_http"
     gemini_api_key: str = ""
     llm_endpoint_url: str = GEMINI_OPENAI_CHAT_URL
@@ -80,6 +85,9 @@ class Settings(BaseSettings):
     @property
     def is_llm_configured(self) -> bool:
         return bool(self.effective_llm_api_key and self.effective_llm_endpoint_url)
+
+    def vertex_express_url(self, model: str) -> str:
+        return VERTEX_EXPRESS_MODEL_URL_TEMPLATE.format(model=model)
 
 
 settings = Settings()
