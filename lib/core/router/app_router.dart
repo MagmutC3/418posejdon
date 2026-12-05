@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/services.dart';
 
 import '../../features/advisor/advisor_screen.dart';
 import '../../features/aquariums/aquariums_screen.dart';
@@ -145,6 +146,7 @@ class _AquaSenseShell extends ConsumerWidget {
           labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
           selectedIndex: navigationShell.currentIndex,
           onDestinationSelected: (idx) {
+            HapticFeedback.selectionClick();
             navigationShell.goBranch(
               idx,
               initialLocation: idx == navigationShell.currentIndex,

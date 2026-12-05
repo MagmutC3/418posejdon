@@ -1,6 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
-
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -9,7 +8,8 @@ import '../localization/app_strings.dart';
 import '../state/app_providers.dart';
 import '../theme/app_theme.dart';
 
-/// Lightly frosted card with a subtle border matching both app themes.
+/// Flat, high-contrast surface card. Separates content by weight and spacing,
+/// rather than decorative borders.
 class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
@@ -28,38 +28,24 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final defaultBorder = isDark ? AppColors.darkBorder : AppColors.lightBorder;
     final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final edgeAccent =
-        isDark ? AppColors.secondaryCyan : AppColors.primaryTealDark;
-    final border = borderColor?.withValues(alpha: 0.82) ??
-        Color.alphaBlend(
-          edgeAccent.withValues(alpha: isDark ? 0.3 : 0.2),
-          defaultBorder,
-        );
+    final radius = BorderRadius.circular(8);
 
-    final radius = BorderRadius.circular(12);
-    final shape = RoundedRectangleBorder(
+    return Material(
+      color: surface,
       borderRadius: radius,
-      side: BorderSide(color: border, width: 1),
-    );
-
-    return ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Material(
-          color: surface.withValues(alpha: isDark ? 0.68 : 0.62),
-          shape: shape,
-          clipBehavior: Clip.antiAlias,
-          child: onTap == null
-              ? Padding(padding: padding, child: child)
-              : InkWell(
-                  onTap: onTap,
-                  child: Padding(padding: padding, child: child),
-                ),
-        ),
-      ),
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null
+          ? Padding(padding: padding, child: child)
+          : InkWell(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onTap!();
+              },
+              splashColor: (borderColor ?? Theme.of(context).colorScheme.primary)
+                  .withValues(alpha: 0.12),
+              child: Padding(padding: padding, child: child),
+            ),
     );
   }
 }
@@ -82,11 +68,10 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.55), width: 1),
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(4),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -115,7 +100,10 @@ class StatusBadge extends StatelessWidget {
               style: TextStyle(
                 color: color,
                 fontSize: 11,
+                fontFamily: 'IBMPlexMono',
                 fontWeight: FontWeight.w600,
+                letterSpacing: 0.55,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
           ),
@@ -264,13 +252,10 @@ class TankSwitcherPill extends ConsumerWidget {
           ? null
           : () => _showSwitcherSheet(context, ref, tanks, active?.id),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
         decoration: BoxDecoration(
-          color: AppColors.primaryTeal.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: AppColors.primaryTeal.withValues(alpha: 0.45),
-          ),
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
