@@ -115,6 +115,8 @@ class _BackendSettingsScreenState extends ConsumerState<BackendSettingsScreen> {
           _healthOk = true;
           _healthStatusMessage =
               'Połączono! ${data['appName']} v${data['version']} • '
+              'LLM: ${data['llmModel'] ?? 'gemini-2.5-flash'} (${data['llmConfigured'] == true ? "Klucz aktywny" : "Tryb fallback"}) • '
+              'Vision: ${data['visionProvider']} • '
               'JWE: ${data['jweAuthEnabled'] == true ? "Aktywne" : "Wył."} • '
               'FCM v1: ${data['fcmConfigured'] == true ? "Skonfigurowane" : "Dry-Run"} • '
               'Workery 24/7: ${data['activeWorkers']} • '

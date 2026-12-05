@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -108,20 +109,38 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
   ThemeModeNotifier.new,
 );
 
+const String _envBackendUrl = String.fromEnvironment('BACKEND_URL');
+
+String defaultLocalBackendUrl() {
+  if (_envBackendUrl.isNotEmpty) return _envBackendUrl;
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    return 'http://10.0.2.2:8000';
+  }
+  return 'http://127.0.0.1:8000';
+}
+
 class BackendConfigNotifier extends Notifier<AppBackendConfig> {
   @override
   AppBackendConfig build() {
     _load();
-    return const AppBackendConfig();
+    return AppBackendConfig(
+      useProductionBackend: true,
+      backendBaseUrl: defaultLocalBackendUrl(),
+    );
   }
 
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final savedUrl = prefs.getString('cfg_base_url');
+      final effectiveUrl = (savedUrl == null ||
+              savedUrl.isEmpty ||
+              savedUrl == 'https://api.aquasense.local')
+          ? defaultLocalBackendUrl()
+          : savedUrl;
       state = AppBackendConfig(
-        useProductionBackend: prefs.getBool('cfg_prod') ?? false,
-        backendBaseUrl:
-            prefs.getString('cfg_base_url') ?? 'https://api.aquasense.local',
+        useProductionBackend: prefs.getBool('cfg_prod') ?? true,
+        backendBaseUrl: effectiveUrl,
         apiKey: prefs.getString('cfg_api_key') ?? '',
         mqttBrokerHost:
             prefs.getString('cfg_mqtt') ?? 'mqtt://192.168.1.50:1883',

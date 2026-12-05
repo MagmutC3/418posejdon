@@ -884,11 +884,11 @@ class DiseaseProfile {
   final String treatmentOverviewPl;
 }
 
-/// Configuration for Phase 1 Prototype vs Phase 2 Production Backend (JWE + FCM + WebSocket + MQTT).
+/// Configuration for Phase 1 Prototype vs Phase 2 Production Backend (JWE + FCM + WebSocket + MQTT + Gemini LLM).
 class AppBackendConfig {
   const AppBackendConfig({
-    this.useProductionBackend = false,
-    this.backendBaseUrl = 'https://api.aquasense.local',
+    this.useProductionBackend = true,
+    this.backendBaseUrl = 'http://127.0.0.1:8000',
     this.apiKey = '',
     this.mqttBrokerHost = 'mqtt://192.168.1.50:1883',
     this.jweAccessToken = '',
